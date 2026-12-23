@@ -1,5 +1,9 @@
 // A hello for anyone who opens devtools, plus a small capture-the-flag.
 export default defineNuxtPlugin(() => {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/badminton')) {
+    return
+  }
+
   const big = 'font: 700 18px/1.4 Outfit, sans-serif; color: #38bdf8;'
   const body = 'font: 13px/1.6 "JetBrains Mono", monospace; color: inherit;'
   const accent = 'font: 600 13px/1.6 "JetBrains Mono", monospace; color: #2dd4bf;'
