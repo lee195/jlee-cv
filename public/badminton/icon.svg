@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="112" y1="96" x2="400" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="204" stroke="url(#accent)" stroke-opacity="0.22" stroke-width="6"/>
+  <!-- Shuttlecock feathers -->
+  <path d="M174 114L228 310M256 96L256 306M338 114L284 310" stroke="url(#accent)" stroke-width="20" stroke-linecap="round"/>
+  <path d="M140 156L218 314M372 156L294 314" stroke="url(#accent)" stroke-width="16" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Feather weave bands -->
+  <path d="M164 176C220 198 292 198 348 176" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+  <path d="M190 240C234 256 278 256 322 240" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+  <!-- Cork base -->
+  <path d="M206 312H306V344C306 374 284 398 256 398C228 398 206 374 206 344V312Z" fill="url(#accent)"/>
+  <rect x="206" y="302" width="100" height="22" rx="11" fill="#ffffff"/>
+</svg>
