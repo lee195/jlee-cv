@@ -139,6 +139,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useBadmintonStore } from '~/composables/useBadmintonStore'
+import { useTheme } from '~/composables/useTheme'
 
 defineProps<{
   isOnline: boolean
@@ -163,23 +164,12 @@ const {
 
 const switcherOpen = ref(false)
 const switcherRef = ref<HTMLElement | null>(null)
-const isDark = ref(true)
+const { isDark, toggleTheme } = useTheme()
 
 const activeLabel = computed(() => {
   const title = activeSession.value.title.trim()
   return title || activeSession.value.date
 })
-
-function toggleTheme() {
-  isDark.value = !isDark.value
-  const theme = isDark.value ? 'dark' : 'light'
-  document.documentElement.setAttribute('data-theme', theme)
-  try {
-    localStorage.setItem('cv-theme', theme)
-  } catch {
-    // Ignore storage errors
-  }
-}
 
 function onSelectSession(id: string) {
   selectSession(id)
@@ -209,8 +199,6 @@ function onDocumentClick(event: MouseEvent) {
 }
 
 onMounted(() => {
-  const saved = document.documentElement.getAttribute('data-theme') || localStorage.getItem('cv-theme')
-  isDark.value = saved !== 'light'
   document.addEventListener('click', onDocumentClick)
 })
 
@@ -224,9 +212,7 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--bg-header);
   border-bottom: 1px solid var(--border-color);
   padding: 0.7rem 0;
 }
@@ -249,8 +235,8 @@ onUnmounted(() => {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: var(--gradient-accent);
-  color: #ffffff;
+  background: var(--cta-bg);
+  color: var(--cta-text);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -274,11 +260,11 @@ onUnmounted(() => {
   gap: 0.35rem;
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--accent-emerald);
+  color: var(--status-success);
 }
 
 .bm-pill-offline {
-  color: var(--accent-cyan);
+  color: var(--accent);
 }
 
 .bm-dot {
@@ -318,7 +304,7 @@ onUnmounted(() => {
   height: 1.25rem;
   padding: 0 0.32rem;
   border-radius: var(--radius-full);
-  background: var(--accent-cyan);
+  background: var(--accent);
   color: var(--text-inverse);
   font-size: 0.72rem;
   font-weight: 700;
@@ -358,7 +344,7 @@ onUnmounted(() => {
 .bm-link-btn {
   background: none;
   border: none;
-  color: var(--accent-cyan);
+  color: var(--accent);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 700;
@@ -389,7 +375,7 @@ onUnmounted(() => {
 }
 
 .bm-session-item.active {
-  border-color: var(--accent-cyan);
+  border-color: var(--accent);
   background: var(--bg-card-hover);
 }
 
@@ -433,7 +419,7 @@ onUnmounted(() => {
 }
 
 .bm-icon-del:hover {
-  color: #f87171;
+  color: var(--status-danger);
 }
 
 @media (max-width: 480px) {

@@ -90,7 +90,7 @@ onMounted(() => {
   margin-top: 4rem;
   border-top: 1px solid var(--border-color);
   padding: 2rem 0;
-  background: var(--bg-glass);
+  background: var(--bg-header);
 }
 
 .footer-content {
@@ -117,7 +117,7 @@ onMounted(() => {
 }
 
 .term-hint:hover {
-  color: var(--accent-cyan);
+  color: var(--accent);
 }
 
 .term-hint kbd {
@@ -138,7 +138,7 @@ onMounted(() => {
 }
 
 .footer-links a:hover {
-  color: var(--accent-cyan);
+  color: var(--accent);
 }
 
 @media (max-width: 640px) {

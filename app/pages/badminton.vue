@@ -90,7 +90,8 @@ useHead({
   meta: [
     { name: 'description', content: 'Local-only, offline-ready PWA for organizing badminton sessions, player attendance, cost splitting, and booking messages.' },
     { name: 'robots', content: 'noindex, nofollow' },
-    { name: 'theme-color', content: '#090d16' },
+    { name: 'theme-color', content: '#FAFAFA', media: '(prefers-color-scheme: light)' },
+    { name: 'theme-color', content: '#0C0C0E', media: '(prefers-color-scheme: dark)' },
     { name: 'apple-mobile-web-app-capable', content: 'yes' },
     { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
     { name: 'apple-mobile-web-app-title', content: 'Badminton' }
@@ -265,7 +266,7 @@ onUnmounted(() => {
 
 .bm-input:focus {
   outline: none;
-  border-color: var(--accent-cyan);
+  border-color: var(--accent);
 }
 
 .bm-btn {
@@ -285,12 +286,12 @@ onUnmounted(() => {
 }
 
 .bm-btn-primary {
-  background: var(--gradient-accent);
-  color: #ffffff;
+  background: var(--cta-bg);
+  color: var(--cta-text);
 }
 
 .bm-btn-primary:hover {
-  filter: brightness(1.08);
+  background: var(--cta-hover);
 }
 
 .bm-btn-secondary {
@@ -300,29 +301,29 @@ onUnmounted(() => {
 }
 
 .bm-btn-secondary:hover {
-  border-color: var(--accent-cyan);
-  color: var(--accent-cyan);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .bm-btn-accent {
-  background: rgba(56, 189, 248, 0.16);
-  color: var(--accent-cyan);
+  background: var(--accent-soft);
+  color: var(--accent);
   border-color: var(--border-accent);
 }
 
 .bm-btn-danger {
-  background: #dc2626;
+  background: var(--status-danger-bg);
   color: #ffffff;
 }
 
 .bm-btn-danger-ghost {
   background: transparent;
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--status-danger);
+  border-color: var(--status-danger-border);
 }
 
 .bm-btn-danger-ghost:hover {
-  background: rgba(248, 113, 113, 0.1);
+  background: var(--status-danger-soft);
 }
 
 .bm-btn-sm {
@@ -372,7 +373,7 @@ onUnmounted(() => {
 
 .bm-tab-btn.active {
   background: var(--bg-card);
-  color: var(--accent-cyan);
+  color: var(--accent);
   box-shadow: var(--shadow-sm);
 }
 
@@ -381,17 +382,17 @@ onUnmounted(() => {
   font-size: 0.72rem;
   padding: 0.08rem 0.4rem;
   border-radius: var(--radius-full);
-  background: rgba(56, 189, 248, 0.16);
-  color: var(--accent-cyan);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .bm-error-banner {
   padding: 0.75rem 0.9rem;
   margin-bottom: 1rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(248, 113, 113, 0.5);
-  background: rgba(248, 113, 113, 0.12);
-  color: #fecaca;
+  border: 1px solid var(--status-danger-border);
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -433,9 +434,7 @@ onUnmounted(() => {
     z-index: 70;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: var(--bg-header);
     border-top: 1px solid var(--border-color);
     padding: 0.45rem 0.4rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
   }
@@ -459,8 +458,8 @@ onUnmounted(() => {
   }
 
   .bm-mobile-tab.active {
-    color: var(--accent-cyan);
-    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    background: var(--accent-soft);
   }
 
   .bm-mobile-badge {
@@ -471,7 +470,7 @@ onUnmounted(() => {
     font-size: 0.65rem;
     padding: 0.02rem 0.32rem;
     border-radius: var(--radius-full);
-    background: var(--accent-cyan);
+    background: var(--accent);
     color: var(--text-inverse);
   }
 }

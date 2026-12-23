@@ -100,8 +100,7 @@ const { onKeydown } = useDialog(box, () => !!(props.project && props.project.sho
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
+  background: rgba(9, 9, 11, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,7 +114,7 @@ const { onKeydown } = useDialog(box, () => !!(props.project && props.project.sho
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--bg-glass);
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
@@ -151,14 +150,14 @@ const { onKeydown } = useDialog(box, () => !!(props.project && props.project.sho
 .category-badge {
   display: inline-block;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-sm);
-  background: #0c4a6e;
-  color: #7dd3fc;
-  border: 1px solid #0284c7;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border-accent);
 }
 
 .head-title {
@@ -242,7 +241,7 @@ const { onKeydown } = useDialog(box, () => !!(props.project && props.project.sho
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent-cyan);
+  background: var(--accent);
   margin-top: 0.5rem;
   flex-shrink: 0;
 }

@@ -324,21 +324,20 @@ defineExpose({ open })
   justify-content: center;
   align-items: flex-start;
   padding: 12vh 1rem 1rem;
-  background: rgba(2, 6, 15, 0.55);
-  backdrop-filter: blur(3px);
+  background: rgba(9, 9, 11, 0.6);
 }
 
 /* The terminal stays dark in both themes, like a real one */
 .term {
   width: min(680px, 100%);
-  background: #0b111d;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: #111113;
+  border: 1px solid #27272a;
   border-radius: var(--radius-md);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  color: #e2e8f0;
+  color: #e4e4e7;
 }
 
 .term-bar {
@@ -346,8 +345,8 @@ defineExpose({ open })
   align-items: center;
   gap: 0.75rem;
   padding: 0.55rem 0.85rem;
-  background: #131b2c;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #18181b;
+  border-bottom: 1px solid #27272a;
 }
 
 .term-dots {
@@ -359,31 +358,31 @@ defineExpose({ open })
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #475569;
+  background: #52525b;
 }
 
 .term-dots i:nth-child(1) { background: #f87171; }
 .term-dots i:nth-child(2) { background: #fbbf24; }
-.term-dots i:nth-child(3) { background: #34d399; }
+.term-dots i:nth-child(3) { background: #4ade80; }
 
 .term-title {
   flex: 1;
   text-align: center;
-  color: #94a3b8;
+  color: #a1a1aa;
   font-size: 0.8rem;
 }
 
 .term-close {
   background: none;
   border: none;
-  color: #94a3b8;
+  color: #a1a1aa;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
 }
 
 .term-close:hover {
-  color: #38bdf8;
+  color: #60a5fa;
 }
 
 .term-screen {
@@ -399,13 +398,13 @@ defineExpose({ open })
   line-height: 1.55;
 }
 
-.term-line.in { color: #f8fafc; margin-top: 0.4rem; }
-.term-line.out { color: #cbd5e1; }
-.term-line.err { color: #fca5a5; }
-.term-line.ok { color: #6ee7b7; }
+.term-line.in { color: #fafafa; margin-top: 0.4rem; }
+.term-line.out { color: #d4d4d8; }
+.term-line.err { color: #f87171; }
+.term-line.ok { color: #4ade80; }
 
 .prompt {
-  color: #38bdf8;
+  color: #60a5fa;
 }
 
 .term-input-row {
@@ -419,13 +418,13 @@ defineExpose({ open })
   background: none;
   border: none;
   outline: none;
-  color: #f8fafc;
+  color: #fafafa;
   font: inherit;
-  caret-color: #38bdf8;
+  caret-color: #60a5fa;
 }
 
 /* The input is the only control; show focus on the whole screen instead */
 .term:focus-within {
-  border-color: rgba(56, 189, 248, 0.7);
+  border-color: #60a5fa;
 }
 </style>

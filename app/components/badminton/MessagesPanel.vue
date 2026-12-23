@@ -439,8 +439,8 @@ function onCopyIndividualReminder(player: PlayerEntry) {
 }
 
 .bm-lang-btn.active {
-  background: var(--accent-cyan);
-  color: var(--text-inverse);
+  background: var(--cta-bg);
+  color: var(--cta-text);
 }
 
 .bm-field-row {
@@ -499,8 +499,8 @@ function onCopyIndividualReminder(player: PlayerEntry) {
   gap: 0.5rem;
   padding: 0.65rem 0.85rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid var(--status-warn-border);
+  background: var(--status-warn-soft);
   color: var(--text-primary);
   font-size: 0.86rem;
   margin-bottom: 0.85rem;
@@ -551,8 +551,8 @@ function onCopyIndividualReminder(player: PlayerEntry) {
 }
 
 .bm-chip:hover {
-  border-color: var(--accent-cyan);
-  color: var(--accent-cyan);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .bm-template-editor {
@@ -587,7 +587,7 @@ function onCopyIndividualReminder(player: PlayerEntry) {
   border-radius: 6px;
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
-  color: var(--accent-cyan);
+  color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   cursor: pointer;
@@ -596,7 +596,7 @@ function onCopyIndividualReminder(player: PlayerEntry) {
 .bm-link-btn {
   background: none;
   border: none;
-  color: var(--accent-cyan);
+  color: var(--accent);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 700;

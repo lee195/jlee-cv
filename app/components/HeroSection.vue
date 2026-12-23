@@ -1,6 +1,6 @@
 <template>
   <section id="about" class="hero-section">
-    <div class="glass-card hero-card">
+    <div class="surface-card hero-card">
       <div class="hero-layout">
         <!-- Hero Details Column -->
         <div class="hero-details">
@@ -19,7 +19,7 @@
           <h1 class="hero-name">
             {{ personal.name }}
           </h1>
-          <p class="hero-title gradient-text">{{ personal.title }}</p>
+          <p class="hero-title">{{ personal.title }}</p>
 
           <div class="hero-meta">
             <span class="meta-item">
@@ -210,7 +210,7 @@
   }
 
   .card-attribution-link:hover {
-    color: var(--accent-cyan);
+    color: var(--accent);
   }
 
   .status-badge {
@@ -221,9 +221,9 @@
     font-size: 0.825rem;
     font-weight: 700;
     border-radius: var(--radius-full);
-    background: #064e3b;
-    color: #6ee7b7;
-    border: 1px solid #10b981;
+    background: var(--status-success-soft);
+    color: var(--status-success);
+    border: 1px solid var(--status-success-border);
     margin-bottom: 0.75rem;
     align-self: flex-start;
   }
@@ -232,24 +232,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--accent-emerald);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0% {
-      transform: scale(0.95);
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    }
-    70% {
-      transform: scale(1);
-      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
-    }
-    100% {
-      transform: scale(0.95);
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-    }
+    background: var(--status-success);
   }
 
   .hero-name {
@@ -262,6 +245,7 @@
   .hero-title {
     font-size: 1.35rem;
     font-weight: 600;
+    color: var(--accent);
     margin-bottom: 0.75rem;
   }
 
@@ -287,7 +271,7 @@
   }
 
   .meta-link:hover {
-    color: var(--accent-cyan);
+    color: var(--accent);
   }
 
   .hero-bio {

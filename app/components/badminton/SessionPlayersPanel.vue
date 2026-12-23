@@ -548,15 +548,15 @@
   }
 
   .bm-accent {
-    color: var(--accent-cyan);
+    color: var(--accent);
   }
 
   .bm-emerald {
-    color: var(--accent-emerald);
+    color: var(--status-success);
   }
 
   .bm-warn {
-    color: #f59e0b;
+    color: var(--status-warn);
   }
 
   .bm-progress-row {
@@ -577,7 +577,7 @@
 
   .bm-progress-fill {
     height: 100%;
-    background: var(--gradient-accent);
+    background: var(--accent);
     transition: width var(--transition-fast);
   }
 
@@ -631,8 +631,8 @@
   }
 
   .bm-chip:hover {
-    border-color: var(--accent-cyan);
-    color: var(--accent-cyan);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .bm-empty {
@@ -665,7 +665,7 @@
   }
 
   .bm-player-row.paid {
-    border-color: rgba(52, 211, 153, 0.35);
+    border-color: var(--status-success-border);
   }
 
   .bm-paid-toggle {
@@ -674,7 +674,7 @@
     border-radius: var(--radius-sm);
     border: 2px solid var(--border-color);
     background: var(--bg-card);
-    color: #ffffff;
+    color: var(--text-inverse);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -683,9 +683,9 @@
   }
 
   .bm-paid-toggle.checked {
-    background: var(--accent-emerald);
-    border-color: var(--accent-emerald);
-    color: #064e3b;
+    background: var(--status-success);
+    border-color: var(--status-success);
+    color: var(--text-inverse);
   }
 
   .bm-player-info {
@@ -713,7 +713,8 @@
     padding: 0.1rem 0.4rem;
     border-radius: var(--radius-full);
     border: 1px solid var(--border-accent);
-    color: var(--accent-cyan);
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
   .bm-player-sub {
@@ -731,12 +732,12 @@
   }
 
   .bm-player-status {
-    color: #f59e0b;
+    color: var(--status-warn);
     font-weight: 600;
   }
 
   .bm-player-status.paid {
-    color: var(--accent-emerald);
+    color: var(--status-success);
   }
 
   .bm-player-controls {
@@ -791,8 +792,8 @@
   }
 
   .bm-remove-btn:hover {
-    color: #f87171;
-    border-color: rgba(248, 113, 113, 0.4);
+    color: var(--status-danger);
+    border-color: var(--status-danger-border);
   }
 
   .bm-bulk-bar {
@@ -815,7 +816,7 @@
 
   .bm-confirm-text {
     font-size: 0.82rem;
-    color: #f87171;
+    color: var(--status-danger);
     font-weight: 600;
   }
 
@@ -862,7 +863,7 @@
   .bm-courts-count {
     font-family: var(--font-mono);
     font-size: 0.95rem;
-    color: var(--accent-cyan);
+    color: var(--accent);
   }
 
   .bm-courts-formula {
@@ -894,8 +895,8 @@
     padding: 0.25rem 0.6rem;
     border-radius: var(--radius-full);
     border: 1px solid var(--border-accent);
-    background: rgba(56, 189, 248, 0.12);
-    color: var(--accent-cyan);
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
   @media (max-width: 640px) {

@@ -421,13 +421,13 @@ function onConfirmWipe() {
 .bm-badge-ok {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--accent-emerald);
+  color: var(--status-success);
 }
 
 .bm-badge-warn {
   font-size: 0.72rem;
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--status-warn);
 }
 
 .bm-checkbox {
@@ -482,7 +482,7 @@ function onConfirmWipe() {
 }
 
 .bm-tag-remove:hover {
-  color: #f87171;
+  color: var(--status-danger);
 }
 
 .bm-backup-actions {
@@ -494,12 +494,12 @@ function onConfirmWipe() {
 .bm-import-feedback {
   margin-top: 0.7rem;
   font-size: 0.85rem;
-  color: var(--accent-emerald);
+  color: var(--status-success);
   font-weight: 600;
 }
 
 .bm-import-feedback.err {
-  color: #f87171;
+  color: var(--status-danger);
 }
 
 .bm-danger-zone {
@@ -514,7 +514,7 @@ function onConfirmWipe() {
 
 .bm-confirm-text {
   font-size: 0.84rem;
-  color: #f87171;
+  color: var(--status-danger);
   font-weight: 600;
 }
 

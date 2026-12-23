@@ -10,7 +10,7 @@
           :aria-label="`${coffee} cups of coffee. Pour another`"
           @click="pourCoffee"
         >
-          <span class="stat-value gradient-text">{{
+          <span class="stat-value">{{
             coffee.toLocaleString("en-US")
           }}</span>
           <span class="stat-label">{{ stat.label }}</span>
@@ -34,7 +34,7 @@
           aria-controls="joke-bubble"
           @click="tellJoke"
         >
-          <span class="stat-value gradient-text">{{ stat.value }}</span>
+          <span class="stat-value">{{ stat.value }}</span>
           <span class="stat-label">{{ stat.label }}</span>
           <span class="stat-hint" aria-hidden="true">{{
             jokesTold ? "another one?" : "hear one"
@@ -42,7 +42,7 @@
         </button>
 
         <div v-else class="stat-card">
-          <span class="stat-value gradient-text">{{ stat.value }}</span>
+          <span class="stat-value">{{ stat.value }}</span>
           <span class="stat-label">{{ stat.label }}</span>
         </div>
       </template>
@@ -180,6 +180,7 @@ onBeforeUnmount(() => {
   font-size: 1.65rem;
   font-weight: 800;
   line-height: 1;
+  color: var(--text-primary);
   margin-bottom: 0.25rem;
   font-variant-numeric: tabular-nums;
   transition: transform var(--transition-fast);
@@ -194,9 +195,9 @@ onBeforeUnmount(() => {
 /* Small affordance so the clickable stats read as clickable */
 .stat-hint {
   font-size: 0.7rem;
-  color: var(--accent-cyan);
+  color: var(--accent);
   font-family: var(--font-mono);
-  opacity: 0.75;
+  opacity: 0.85;
   margin-top: 0.15rem;
   transition: opacity var(--transition-fast);
 }
@@ -223,7 +224,7 @@ onBeforeUnmount(() => {
   right: 0.5rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--accent-teal);
+  color: var(--accent);
   white-space: nowrap;
   transform: translateY(-18px);
   opacity: 0;
@@ -258,8 +259,8 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   margin-bottom: 0.6rem;
   padding: 0.85rem 1rem;
-  background: var(--bg-secondary);
-  border: 4px solid var(--border-accent);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   color: var(--text-primary);
@@ -272,13 +273,13 @@ onBeforeUnmount(() => {
 .joke-bubble::before {
   content: "";
   position: absolute;
-  bottom: -7px;
+  bottom: -6px;
   right: 12.5%;
-  width: 12px;
-  height: 12px;
-  background: var(--bg-secondary);
-  border-right: 2px solid var(--border-accent);
-  border-bottom: 2px solid var(--border-accent);
+  width: 11px;
+  height: 11px;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
   transform: rotate(45deg);
 }
 
@@ -297,7 +298,7 @@ onBeforeUnmount(() => {
 }
 
 .joke-close:hover {
-  color: var(--accent-cyan);
+  color: var(--accent);
 }
 
 .joke-enter-active,

@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
 }
 
 .winner .bar {
-  background: var(--gradient-accent);
+  background: var(--accent);
   opacity: 1;
 }
 
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
 }
 
 .winner.done .lane-display {
-  color: var(--accent-emerald);
+  color: var(--status-success);
 }
 
 .winner.done .lane-display::after {
@@ -220,8 +220,8 @@ onBeforeUnmount(() => {
 }
 
 .race-replay:hover {
-  color: var(--accent-cyan);
-  border-color: var(--accent-cyan);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 @media (max-width: 640px) {

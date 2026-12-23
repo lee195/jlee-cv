@@ -282,9 +282,9 @@ function onCopyReminder(player: PlayerEntry) {
 }
 
 .bm-segment-btn.active {
-  border-color: var(--accent-cyan);
-  background: rgba(56, 189, 248, 0.14);
-  color: var(--accent-cyan);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .bm-ledger {
@@ -310,23 +310,23 @@ function onCopyReminder(player: PlayerEntry) {
 }
 
 .bm-accent {
-  color: var(--accent-cyan);
+  color: var(--accent);
 }
 
 .bm-emerald {
-  color: var(--accent-emerald);
+  color: var(--status-success);
 }
 
 .bm-warn {
-  color: #f59e0b;
+  color: var(--status-warn);
 }
 
 .bm-settled {
   padding: 1rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  background: rgba(52, 211, 153, 0.08);
-  color: var(--accent-emerald);
+  border: 1px solid var(--status-success-border);
+  background: var(--status-success-soft);
+  color: var(--status-success);
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -368,7 +368,7 @@ function onCopyReminder(player: PlayerEntry) {
 
 .bm-unpaid-amt {
   font-size: 0.88rem;
-  color: #f59e0b;
+  color: var(--status-warn);
   font-weight: 700;
   margin-top: 0.1rem;
 }

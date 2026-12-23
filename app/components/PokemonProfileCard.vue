@@ -130,17 +130,13 @@
   .pokemon-card {
     width: 100%;
     height: 100%;
-    box-shadow:
-      0 10px 30px rgba(0, 0, 0, 0.5),
-      0 0 20px rgba(251, 191, 36, 0.3);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     transform-style: preserve-3d;
     overflow: hidden;
   }
 
   .pokemon-card.is-active {
-    box-shadow:
-      0 20px 40px rgba(0, 0, 0, 0.6),
-      0 0 30px rgba(56, 189, 248, 0.5);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
   }
 
   .card-content {

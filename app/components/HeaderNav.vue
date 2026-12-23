@@ -57,31 +57,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { cvData } from '~/data/cvData'
+import { useTheme } from '~/composables/useTheme'
 
 const personal = cvData.personal
 const imageError = ref(false)
-const isDark = ref(true)
-
-function toggleTheme() {
-  isDark.value = !isDark.value
-  const theme = isDark.value ? 'dark' : 'light'
-  document.documentElement.setAttribute('data-theme', theme)
-  localStorage.setItem('cv-theme', theme)
-}
+const { isDark, toggleTheme } = useTheme()
 
 function printCV() {
   window.print()
 }
-
-onMounted(() => {
-  const savedTheme = localStorage.getItem('cv-theme')
-  if (savedTheme) {
-    isDark.value = savedTheme === 'dark'
-    document.documentElement.setAttribute('data-theme', savedTheme)
-  }
-})
 </script>
 
 <style scoped>
@@ -89,12 +75,10 @@ onMounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--bg-header);
   border-bottom: 1px solid var(--border-color);
   padding: 0.8rem 0;
-  transition: all var(--transition-normal);
+  transition: background-color var(--transition-normal), border-color var(--transition-normal);
 }
 
 .nav-content {
@@ -116,15 +100,14 @@ onMounted(() => {
 .logo-box {
   width: 36px;
   height: 36px;
-  background: var(--gradient-accent);
-  color: #ffffff;
+  background: var(--cta-bg);
+  color: var(--cta-text);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
   font-size: 0.95rem;
   font-weight: 800;
-  box-shadow: var(--shadow-glow);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -161,7 +144,7 @@ onMounted(() => {
 }
 
 .nav-link:hover {
-  color: var(--accent-cyan);
+  color: var(--accent);
 }
 
 .nav-actions {

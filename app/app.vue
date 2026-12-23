@@ -4,11 +4,11 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { useTheme } from '~/composables/useTheme'
+
+const { initTheme } = useTheme()
 
 onMounted(() => {
-  const savedTheme = localStorage.getItem('cv-theme')
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    document.documentElement.setAttribute('data-theme', savedTheme)
-  }
+  initTheme()
 })
 </script>
