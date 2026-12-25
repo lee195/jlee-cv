@@ -104,10 +104,16 @@
         <button
           v-if="canInstall"
           type="button"
-          class="bm-btn bm-btn-accent bm-btn-sm"
+          class="bm-btn bm-btn-accent bm-btn-sm bm-install-btn"
+          aria-label="Install Badminton app"
           @click="$emit('install')"
         >
-          Install
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Install</span>
         </button>
 
         <button
@@ -423,8 +429,36 @@ onUnmounted(() => {
 }
 
 @media (max-width: 480px) {
+  .bm-header-inner {
+    gap: 0.45rem;
+  }
+
+  .bm-brand {
+    gap: 0.45rem;
+  }
+
+  .bm-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .bm-brand-text h1 {
+    font-size: 0.96rem;
+  }
+
+  .bm-header-actions {
+    gap: 0.35rem;
+  }
+
   .bm-switcher-trigger {
-    max-width: 145px;
+    max-width: 112px;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .bm-install-btn {
+    padding: 0.42rem 0.6rem;
+    font-size: 0.78rem;
   }
 }
 </style>

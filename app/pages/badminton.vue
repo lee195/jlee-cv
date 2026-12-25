@@ -4,7 +4,7 @@
       :is-online="isOnline"
       :can-install="canInstall"
       :update-available="updateAvailable"
-      @install="promptInstall"
+      @install="triggerInstall"
       @apply-update="applyUpdate"
     />
 
@@ -46,7 +46,11 @@
       />
       <OrganizerSettingsPanel
         v-else
+        :can-install="canInstall"
+        :has-native-prompt="hasNativePrompt"
+        :is-in-app-browser="isInAppBrowser"
         @notify="showToast"
+        @install="triggerInstall"
       />
     </main>
 
@@ -66,6 +70,14 @@
       </button>
     </nav>
 
+    <!-- Install Guide Modal (mobile fallback when native prompt is unavailable) -->
+    <InstallPwaModal
+      :is-open="installGuideOpen"
+      :platform="platform"
+      @close="closeInstallGuide"
+      @copy-link="handleCopyPageLink"
+    />
+
     <!-- Toast Notification -->
     <div v-if="toastMessage" class="bm-toast" role="status" aria-live="polite">
       {{ toastMessage }}
@@ -76,6 +88,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import BadmintonHeader from '~/components/badminton/BadmintonHeader.vue'
+import InstallPwaModal from '~/components/badminton/InstallPwaModal.vue'
 import MessagesPanel from '~/components/badminton/MessagesPanel.vue'
 import OrganizerSettingsPanel from '~/components/badminton/OrganizerSettingsPanel.vue'
 import SessionFinancesPanel from '~/components/badminton/SessionFinancesPanel.vue'
@@ -92,6 +105,7 @@ useHead({
     { name: 'robots', content: 'noindex, nofollow' },
     { name: 'theme-color', content: '#FAFAFA', media: '(prefers-color-scheme: light)' },
     { name: 'theme-color', content: '#0C0C0E', media: '(prefers-color-scheme: dark)' },
+    { name: 'mobile-web-app-capable', content: 'yes' },
     { name: 'apple-mobile-web-app-capable', content: 'yes' },
     { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
     { name: 'apple-mobile-web-app-title', content: 'Badminton' }
@@ -100,11 +114,29 @@ useHead({
     { rel: 'manifest', href: '/badminton/manifest.webmanifest' },
     { rel: 'icon', type: 'image/svg+xml', href: '/badminton/icon.svg' },
     { rel: 'apple-touch-icon', href: '/badminton/icon-192.png' }
+  ],
+  script: [
+    {
+      key: 'badminton-early-install-prompt',
+      innerHTML:
+        "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__badmintonDeferredInstallPrompt=e;});"
+    }
   ]
 })
 
 const { finances, storageError } = useBadmintonStore()
-const { isOnline, canInstall, updateAvailable, promptInstall, applyUpdate } = useBadmintonPwa()
+const {
+  isOnline,
+  canInstall,
+  hasNativePrompt,
+  isInAppBrowser,
+  platform,
+  installGuideOpen,
+  updateAvailable,
+  triggerInstall,
+  closeInstallGuide,
+  applyUpdate
+} = useBadmintonPwa()
 
 const activeTab = ref<BadmintonTab>('players')
 const toastMessage = ref('')
@@ -164,6 +196,11 @@ async function handleCopy(text: string, label: string) {
   } catch {
     showToast('Copy failed — please select text manually.')
   }
+}
+
+function handleCopyPageLink() {
+  if (typeof window === 'undefined') return
+  handleCopy(window.location.href, 'App link')
 }
 
 onUnmounted(() => {

@@ -236,6 +236,29 @@
       </div>
     </div>
 
+    <!-- Install App (hidden once installed or on unsupported desktop) -->
+    <div v-if="canInstall" class="bm-card">
+      <div class="bm-card-head">
+        <div>
+          <h2>Install App</h2>
+          <p class="bm-hint">
+            Add Badminton Organizer to your home screen for full-screen access and offline use.
+          </p>
+        </div>
+      </div>
+
+      <div class="bm-backup-actions">
+        <button type="button" class="bm-btn bm-btn-accent" @click="emit('install')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>{{ installButtonLabel }}</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Local-Only Privacy & Backup -->
     <div class="bm-card bm-privacy-card">
       <div class="bm-card-head">
@@ -298,9 +321,22 @@ import { formatCentsForInput, getCurrencySymbol, parseCurrencyToCents } from '~/
 import { formatIban, formatPaypalPayment, validateIban } from '~/utils/badminton/payment'
 import { getTodayIsoDate } from '~/utils/badminton/storage'
 
+const props = defineProps<{
+  canInstall: boolean
+  hasNativePrompt: boolean
+  isInAppBrowser: boolean
+}>()
+
 const emit = defineEmits<{
   notify: [message: string]
+  install: []
 }>()
+
+const installButtonLabel = computed(() => {
+  if (props.hasNativePrompt) return 'Install on this device'
+  if (props.isInAppBrowser) return 'Open in Browser to Install'
+  return 'How to Install App'
+})
 
 const {
   organizer,

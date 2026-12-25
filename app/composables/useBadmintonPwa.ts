@@ -1,19 +1,58 @@
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import {
+  detectPwaPlatform,
+  isInAppPwaPlatform,
+  resolveInstallAction,
+  type PwaInstallPlatform
+} from '~/utils/badminton/pwa'
 
-interface BeforeInstallPromptEvent extends Event {
+export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
+
+declare global {
+  interface Window {
+    __badmintonDeferredInstallPrompt?: BeforeInstallPromptEvent | null
+  }
 }
 
 export function useBadmintonPwa() {
   const isOnline = ref(true)
   const isStandalone = ref(false)
-  const canInstall = ref(false)
+  const hasNativePrompt = ref(false)
+  const platform = ref<PwaInstallPlatform>('desktop')
+  const installGuideOpen = ref(false)
   const updateAvailable = ref(false)
   const swReady = ref(false)
 
+  const installAction = computed(() =>
+    resolveInstallAction({
+      isStandalone: isStandalone.value,
+      hasNativePrompt: hasNativePrompt.value,
+      platform: platform.value
+    })
+  )
+
+  const canInstall = computed(() => installAction.value !== 'hidden')
+  const isInAppBrowser = computed(() => isInAppPwaPlatform(platform.value))
+
   let deferredPrompt: BeforeInstallPromptEvent | null = null
   let waitingWorker: ServiceWorker | null = null
+  let standaloneMedia: MediaQueryList | null = null
+  let minimalUiMedia: MediaQueryList | null = null
+
+  function updateStandaloneStatus() {
+    if (typeof window === 'undefined') return
+    const nav = window.navigator as Navigator & { standalone?: boolean }
+    isStandalone.value =
+      Boolean(standaloneMedia?.matches) ||
+      Boolean(minimalUiMedia?.matches) ||
+      nav.standalone === true
+    if (isStandalone.value) {
+      installGuideOpen.value = false
+    }
+  }
 
   function handleOnline() {
     isOnline.value = true
@@ -23,26 +62,60 @@ export function useBadmintonPwa() {
     isOnline.value = false
   }
 
+  function captureDeferredPrompt(event: BeforeInstallPromptEvent) {
+    deferredPrompt = event
+    hasNativePrompt.value = true
+  }
+
   function handleBeforeInstallPrompt(event: Event) {
     event.preventDefault()
-    deferredPrompt = event as BeforeInstallPromptEvent
-    canInstall.value = true
+    const promptEvent = event as BeforeInstallPromptEvent
+    if (typeof window !== 'undefined') {
+      window.__badmintonDeferredInstallPrompt = promptEvent
+    }
+    captureDeferredPrompt(promptEvent)
   }
 
   function handleAppInstalled() {
     deferredPrompt = null
-    canInstall.value = false
+    hasNativePrompt.value = false
     isStandalone.value = true
+    installGuideOpen.value = false
+    if (typeof window !== 'undefined') {
+      window.__badmintonDeferredInstallPrompt = null
+    }
   }
 
-  async function promptInstall() {
-    if (!deferredPrompt) return
-    await deferredPrompt.prompt()
-    const choice = await deferredPrompt.userChoice
-    if (choice.outcome === 'accepted') {
-      canInstall.value = false
+  async function triggerInstall() {
+    if (deferredPrompt) {
+      const promptEvent = deferredPrompt
       deferredPrompt = null
+      hasNativePrompt.value = false
+      if (typeof window !== 'undefined') {
+        window.__badmintonDeferredInstallPrompt = null
+      }
+
+      try {
+        await promptEvent.prompt()
+        const choice = await promptEvent.userChoice
+        if (choice.outcome === 'accepted') {
+          installGuideOpen.value = false
+        }
+      } catch {
+        if (installAction.value === 'guide') {
+          installGuideOpen.value = true
+        }
+      }
+      return
     }
+
+    if (installAction.value === 'guide') {
+      installGuideOpen.value = true
+    }
+  }
+
+  function closeInstallGuide() {
+    installGuideOpen.value = false
   }
 
   function applyUpdate() {
@@ -54,9 +127,18 @@ export function useBadmintonPwa() {
     if (typeof window === 'undefined') return
 
     isOnline.value = navigator.onLine
-    isStandalone.value =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    platform.value = detectPwaPlatform(navigator.userAgent, navigator.maxTouchPoints || 0)
+
+    standaloneMedia = window.matchMedia('(display-mode: standalone)')
+    minimalUiMedia = window.matchMedia('(display-mode: minimal-ui)')
+    updateStandaloneStatus()
+
+    standaloneMedia.addEventListener?.('change', updateStandaloneStatus)
+    minimalUiMedia.addEventListener?.('change', updateStandaloneStatus)
+
+    if (window.__badmintonDeferredInstallPrompt) {
+      captureDeferredPrompt(window.__badmintonDeferredInstallPrompt)
+    }
 
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
@@ -111,6 +193,8 @@ export function useBadmintonPwa() {
 
   onUnmounted(() => {
     if (typeof window === 'undefined') return
+    standaloneMedia?.removeEventListener?.('change', updateStandaloneStatus)
+    minimalUiMedia?.removeEventListener?.('change', updateStandaloneStatus)
     window.removeEventListener('online', handleOnline)
     window.removeEventListener('offline', handleOffline)
     window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
@@ -120,10 +204,17 @@ export function useBadmintonPwa() {
   return {
     isOnline,
     isStandalone,
+    hasNativePrompt,
+    platform,
+    installAction,
     canInstall,
+    isInAppBrowser,
+    installGuideOpen,
     updateAvailable,
     swReady,
-    promptInstall,
+    triggerInstall,
+    promptInstall: triggerInstall,
+    closeInstallGuide,
     applyUpdate
   }
 }

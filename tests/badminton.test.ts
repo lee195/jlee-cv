@@ -16,6 +16,12 @@ import {
   validateIban
 } from '../app/utils/badminton/payment.ts'
 import {
+  detectPwaPlatform,
+  isInAppPwaPlatform,
+  isMobilePwaPlatform,
+  resolveInstallAction
+} from '../app/utils/badminton/pwa.ts'
+import {
   addDaysToIsoDate,
   BADMINTON_STORAGE_KEY,
   createDefaultOrganizer,
@@ -357,6 +363,135 @@ describe('Local storage persistence and JSON backup portability', () => {
       assert.equal(restoredExcluded.state.sessions[0]!.players.length, 0)
       assert.equal(restoredExcluded.state.sessions[0]!.organizerExcluded, true)
     }
+  })
+})
+
+describe('Badminton PWA install detection and action resolution', () => {
+  it('classifies iOS Safari, iPadOS desktop UA, iOS third-party browsers, Android browsers, in-app browsers, and desktop', () => {
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+        5
+      ),
+      'ios-safari'
+    )
+    // iPadOS requesting desktop site reports Macintosh + maxTouchPoints > 1
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15',
+        5
+      ),
+      'ios-safari'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/125.0.6422.80 Mobile/15E148 Safari/604.1',
+        5
+      ),
+      'ios-other'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/126.0 Mobile/15E148 Safari/605.1.15',
+        5
+      ),
+      'ios-other'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 10.7.0',
+        5
+      ),
+      'in-app-ios'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/125.0.0.0 Mobile Safari/537.36 KAKAOTALK 10.7.0',
+        5
+      ),
+      'in-app-android'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (Linux; Android 14; SM-S921B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/125.0.0.0 Mobile Safari/537.36',
+        5
+      ),
+      'in-app-android'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.6422.113 Mobile Safari/537.36',
+        5
+      ),
+      'android-chrome'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (Android 14; Mobile; rv:126.0) Gecko/126.0 Firefox/126.0',
+        5
+      ),
+      'android-firefox'
+    )
+    assert.equal(
+      detectPwaPlatform(
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+        0
+      ),
+      'desktop'
+    )
+
+    assert.equal(isMobilePwaPlatform('ios-safari'), true)
+    assert.equal(isMobilePwaPlatform('android-chrome'), true)
+    assert.equal(isMobilePwaPlatform('in-app-ios'), true)
+    assert.equal(isMobilePwaPlatform('desktop'), false)
+
+    assert.equal(isInAppPwaPlatform('in-app-ios'), true)
+    assert.equal(isInAppPwaPlatform('in-app-android'), true)
+    assert.equal(isInAppPwaPlatform('ios-safari'), false)
+  })
+
+  it('resolves install action: hides when standalone, uses native prompt when available, falls back to guide on mobile only', () => {
+    // Already installed -> always hidden
+    assert.equal(
+      resolveInstallAction({ isStandalone: true, hasNativePrompt: true, platform: 'android-chrome' }),
+      'hidden'
+    )
+    assert.equal(
+      resolveInstallAction({ isStandalone: true, hasNativePrompt: false, platform: 'ios-safari' }),
+      'hidden'
+    )
+
+    // Native prompt available -> native on both mobile and desktop
+    assert.equal(
+      resolveInstallAction({ isStandalone: false, hasNativePrompt: true, platform: 'android-chrome' }),
+      'native'
+    )
+    assert.equal(
+      resolveInstallAction({ isStandalone: false, hasNativePrompt: true, platform: 'desktop' }),
+      'native'
+    )
+
+    // No native prompt -> guide on mobile, hidden on desktop
+    assert.equal(
+      resolveInstallAction({ isStandalone: false, hasNativePrompt: false, platform: 'ios-safari' }),
+      'guide'
+    )
+    assert.equal(
+      resolveInstallAction({ isStandalone: false, hasNativePrompt: false, platform: 'in-app-ios' }),
+      'guide'
+    )
+    assert.equal(
+      resolveInstallAction({ isStandalone: false, hasNativePrompt: false, platform: 'android-firefox' }),
+      'guide'
+    )
+    assert.equal(
+      resolveInstallAction({ isStandalone: false, hasNativePrompt: false, platform: 'android-chrome' }),
+      'guide'
+    )
+    assert.equal(
+      resolveInstallAction({ isStandalone: false, hasNativePrompt: false, platform: 'desktop' }),
+      'hidden'
+    )
   })
 })
 
