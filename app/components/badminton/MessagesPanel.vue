@@ -260,7 +260,7 @@
         <div class="bm-action-bar">
           <button
             type="button"
-            class="bm-btn bm-btn-secondary"
+            class="bm-btn bm-btn-primary"
             @click="onCopySelectedReminder"
           >
             {{ selectedReminderCopyButtonText }}
