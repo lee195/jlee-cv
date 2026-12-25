@@ -59,12 +59,12 @@
         <div class="bm-preview-label-row">
           <span>Body</span>
         </div>
-        <textarea
-          class="bm-textarea"
-          readonly
-          rows="8"
-          :value="reservationEmail.body"
+        <CopyableTextarea
+          :model-value="reservationEmail.body"
+          :rows="8"
           aria-label="Reservation email body preview"
+          copy-label="Copy reservation email body"
+          @copy="$emit('copy', reservationEmail.body, 'Reservation email body')"
         />
       </div>
 
@@ -195,12 +195,12 @@
       </div>
 
       <div class="bm-preview-block">
-        <textarea
-          class="bm-textarea"
-          readonly
-          rows="10"
-          :value="paymentMessage"
+        <CopyableTextarea
+          :model-value="paymentMessage"
+          :rows="10"
           aria-label="Player payment message preview"
+          copy-label="Copy payment message"
+          @copy="$emit('copy', paymentMessage, 'Payment message')"
         />
       </div>
 
@@ -222,19 +222,48 @@
       </div>
 
       <!-- Individual Unpaid Reminders -->
-      <div v-if="unpaidPlayers.length > 0" class="bm-reminders-box">
+      <div class="bm-reminders-box">
         <div class="bm-reminders-head">
-          <strong>1-on-1 Reminders ({{ unpaidPlayers.length }} unpaid)</strong>
+          <strong>
+            1-on-1 Reminders
+            <template v-if="unpaidPlayers.length > 0">({{ unpaidPlayers.length }} unpaid)</template>
+          </strong>
+          <span v-if="unpaidPlayers.length === 0" class="bm-hint">
+            All players paid · sample preview
+          </span>
         </div>
-        <div class="bm-reminder-chips">
+
+        <div v-if="unpaidPlayers.length > 0" class="bm-reminder-chips" role="group" aria-label="Select unpaid player to preview reminder">
           <button
             v-for="player in unpaidPlayers"
             :key="player.id"
             type="button"
             class="bm-chip"
-            @click="onCopyIndividualReminder(player)"
+            :class="{ active: selectedReminderPlayer?.id === player.id }"
+            :aria-pressed="selectedReminderPlayer?.id === player.id"
+            @click="selectedReminderPlayerId = player.id"
           >
-            Copy for {{ player.name }} ({{ formatCents(finances.playerAmounts[player.id] ?? 0, currency) }})
+            {{ player.name }} ({{ formatCents(finances.playerAmounts[player.id] ?? 0, currency) }})
+          </button>
+        </div>
+
+        <div class="bm-preview-block">
+          <CopyableTextarea
+            :model-value="selectedReminderPreview"
+            :rows="5"
+            aria-label="Individual payment reminder preview"
+            :copy-label="selectedReminderCopyLabel"
+            @copy="onCopySelectedReminder"
+          />
+        </div>
+
+        <div class="bm-action-bar">
+          <button
+            type="button"
+            class="bm-btn bm-btn-secondary"
+            @click="onCopySelectedReminder"
+          >
+            {{ selectedReminderCopyButtonText }}
           </button>
         </div>
       </div>
@@ -296,6 +325,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import CopyableTextarea from './CopyableTextarea.vue'
 import { useBadmintonStore } from '~/composables/useBadmintonStore'
 import type { PlayerEntry } from '~/types/badminton'
 import { formatCents } from '~/utils/badminton/finance'
@@ -332,6 +362,7 @@ const {
 
 const editReservationOpen = ref(false)
 const editPaymentOpen = ref(false)
+const selectedReminderPlayerId = ref<string | null>(null)
 
 const currency = computed(() => organizer.value.defaultCurrency || 'EUR')
 
@@ -341,6 +372,15 @@ const missingPaymentDetails = computed(
 
 const unpaidPlayers = computed(() => activeSession.value.players.filter((p) => !p.paid))
 
+const selectedReminderPlayer = computed<PlayerEntry | null>(() => {
+  if (unpaidPlayers.value.length === 0) return null
+  return (
+    unpaidPlayers.value.find((p) => p.id === selectedReminderPlayerId.value) ??
+    unpaidPlayers.value[0] ??
+    null
+  )
+})
+
 const reservationEmail = computed(() =>
   renderReservationEmail(activeSession.value, organizer.value, templates.value)
 )
@@ -348,6 +388,49 @@ const reservationEmail = computed(() =>
 const paymentMessage = computed(() =>
   renderPaymentMessage(activeSession.value, finances.value, organizer.value, templates.value)
 )
+
+const selectedReminderPreview = computed(() => {
+  const player = selectedReminderPlayer.value
+  if (player) {
+    const amount = finances.value.playerAmounts[player.id] ?? 0
+    return renderIndividualReminder(
+      activeSession.value,
+      player,
+      amount,
+      organizer.value,
+      templates.value
+    )
+  }
+
+  const samplePlayer: PlayerEntry = {
+    id: '__sample__',
+    name: templates.value.paymentLang === 'de' ? 'Alex' : '민지',
+    shares: 1,
+    paid: false,
+    paidAt: null,
+    isOrganizer: false
+  }
+  return renderIndividualReminder(
+    activeSession.value,
+    samplePlayer,
+    finances.value.costPerShareCents,
+    organizer.value,
+    templates.value
+  )
+})
+
+const selectedReminderCopyLabel = computed(() =>
+  selectedReminderPlayer.value
+    ? `Copy reminder for ${selectedReminderPlayer.value.name}`
+    : 'Copy sample reminder'
+)
+
+const selectedReminderCopyButtonText = computed(() => {
+  const player = selectedReminderPlayer.value
+  if (!player) return 'Copy sample reminder'
+  const amount = formatCents(finances.value.playerAmounts[player.id] ?? 0, currency.value)
+  return `Copy reminder for ${player.name} (${amount})`
+})
 
 const currentReservationTemplate = computed(() => {
   const lang = templates.value.reservationLang
@@ -405,16 +488,11 @@ function onEditReminderTemplate(event: Event) {
   )
 }
 
-function onCopyIndividualReminder(player: PlayerEntry) {
-  const amount = finances.value.playerAmounts[player.id] ?? 0
-  const text = renderIndividualReminder(
-    activeSession.value,
-    player,
-    amount,
-    organizer.value,
-    templates.value
-  )
-  emit('copy', text, `Reminder for ${player.name}`)
+function onCopySelectedReminder() {
+  const label = selectedReminderPlayer.value
+    ? `Reminder for ${selectedReminderPlayer.value.name}`
+    : 'Sample reminder'
+  emit('copy', selectedReminderPreview.value, label)
 }
 </script>
 
@@ -529,14 +607,24 @@ function onCopyIndividualReminder(player: PlayerEntry) {
 }
 
 .bm-reminders-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
   font-size: 0.85rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.bm-reminders-head .bm-hint {
+  margin-top: 0;
 }
 
 .bm-reminder-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
+  margin-bottom: 0.75rem;
 }
 
 .bm-chip {
@@ -548,10 +636,20 @@ function onCopyIndividualReminder(player: PlayerEntry) {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .bm-chip:hover {
   border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bm-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
