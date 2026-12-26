@@ -236,6 +236,7 @@ import {
   formatCents,
   formatCentsForInput,
   getCurrencySymbol,
+  isZeroDecimalCurrency,
   parseCurrencyToCents
 } from '~/utils/badminton/finance'
 
@@ -254,25 +255,40 @@ const {
 const currency = computed(() => organizer.value.defaultCurrency || 'EUR')
 const currencySymbol = computed(() => getCurrencySymbol(currency.value))
 
-const roundingOptions = computed<{ value: RoundingMode; label: string }[]>(() => [
-  { value: 'exact', label: 'Exact cent' },
-  { value: 'ceil-10c', label: `Round up ${currencySymbol.value}0.10` },
-  { value: 'ceil-50c', label: `Round up ${currencySymbol.value}0.50` }
-])
+const roundingOptions = computed<{ value: RoundingMode; label: string }[]>(() => {
+  if (isZeroDecimalCurrency(currency.value)) {
+    return [
+      { value: 'exact', label: `Exact ${currencySymbol.value}1` },
+      { value: 'ceil-10c', label: `Round up ${currencySymbol.value}100` },
+      { value: 'ceil-50c', label: `Round up ${currencySymbol.value}500` }
+    ]
+  }
+  return [
+    { value: 'exact', label: 'Exact cent' },
+    { value: 'ceil-10c', label: `Round up ${currencySymbol.value}0.10` },
+    { value: 'ceil-50c', label: `Round up ${currencySymbol.value}0.50` }
+  ]
+})
 
 const costPerCourtInput = ref('')
 const extraInput = ref('')
 
 function syncInputsFromSession() {
-  costPerCourtInput.value = formatCentsForInput(activeSession.value.costPerCourtCents)
-  extraInput.value = formatCentsForInput(activeSession.value.extraCostCents)
+  costPerCourtInput.value = formatCentsForInput(activeSession.value.costPerCourtCents, currency.value)
+  extraInput.value = formatCentsForInput(activeSession.value.extraCostCents, currency.value)
 }
 
 watch(
-  () => [activeSession.value.id, activeSession.value.costPerCourtCents, activeSession.value.extraCostCents] as const,
-  ([newId], oldValues) => {
+  () => [activeSession.value.id, activeSession.value.costPerCourtCents, activeSession.value.extraCostCents, currency.value] as const,
+  ([newId, , , newCurrency], oldValues) => {
     const oldId = oldValues?.[0]
-    if (newId !== oldId || (costPerCourtInput.value === '' && activeSession.value.costPerCourtCents > 0)) {
+    const oldCurrency = oldValues?.[3]
+    if (
+      newId !== oldId ||
+      newCurrency !== oldCurrency ||
+      (costPerCourtInput.value === '' && activeSession.value.costPerCourtCents > 0) ||
+      (extraInput.value === '' && activeSession.value.extraCostCents > 0)
+    ) {
       syncInputsFromSession()
     }
   },

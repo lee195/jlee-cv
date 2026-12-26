@@ -53,8 +53,15 @@ export function parseCurrencyToCents(raw: string | number): number {
   return Math.round(parsed * 100)
 }
 
-export function formatCentsForInput(cents: number): string {
+export function isZeroDecimalCurrency(currency = 'EUR'): boolean {
+  return currency.trim().toUpperCase() === 'KRW'
+}
+
+export function formatCentsForInput(cents: number, currency = 'EUR'): string {
   if (!Number.isFinite(cents) || cents <= 0) return ''
+  if (isZeroDecimalCurrency(currency)) {
+    return String(Math.round(cents / 100))
+  }
   return (cents / 100).toFixed(2)
 }
 
@@ -66,16 +73,17 @@ export function formatCents(
   const safeCents = Number.isFinite(cents) ? Math.round(cents) : 0
   const sign = safeCents < 0 ? '-' : ''
   const absCents = Math.abs(safeCents)
-  const units = Math.floor(absCents / 100)
-  const remainder = absCents % 100
   const code = currency.trim().toUpperCase() || 'EUR'
   const symbol = getCurrencySymbol(code)
 
-  if (code === 'KRW') {
-    const formatted = units.toLocaleString('en-US')
+  if (isZeroDecimalCurrency(code)) {
+    const wholeUnits = Math.round(absCents / 100)
+    const formatted = wholeUnits.toLocaleString('en-US')
     return style === 'ko' ? `${sign}${formatted}원` : `${sign}${symbol}${formatted}`
   }
 
+  const units = Math.floor(absCents / 100)
+  const remainder = absCents % 100
   const paddedRem = String(remainder).padStart(2, '0')
   if (style === 'de') {
     return `${sign}${units},${paddedRem} ${symbol}`
@@ -86,10 +94,24 @@ export function formatCents(
   return `${sign}${symbol}${units}.${paddedRem}`
 }
 
-export function roundCents(rawCents: number, mode: RoundingMode): number {
+export function roundCents(rawCents: number, mode: RoundingMode, currency = 'EUR'): number {
   if (!Number.isFinite(rawCents) || rawCents <= 0) return 0
   // Avoid floating-point overshoots like 1200.0000000000002 rounding up to 1210
   const epsilonSafe = Math.round(rawCents * 1000) / 1000
+
+  if (isZeroDecimalCurrency(currency)) {
+    // KRW is stored in ×100 integer units (1 KRW = 100 cents), so steps map to ₩1 / ₩100 / ₩500
+    switch (mode) {
+      case 'ceil-10c':
+        return Math.ceil(epsilonSafe / 10000) * 10000
+      case 'ceil-50c':
+        return Math.ceil(epsilonSafe / 50000) * 50000
+      case 'exact':
+      default:
+        return Math.round(epsilonSafe / 100) * 100
+    }
+  }
+
   switch (mode) {
     case 'ceil-10c':
       return Math.ceil(epsilonSafe / 10) * 10
@@ -101,7 +123,10 @@ export function roundCents(rawCents: number, mode: RoundingMode): number {
   }
 }
 
-export function calculateSessionFinances(session: BadmintonSession): SessionFinanceSummary {
+export function calculateSessionFinances(
+  session: BadmintonSession,
+  currency = 'EUR'
+): SessionFinanceSummary {
   const courtCount = calculateRequiredCourts(
     session.players.length,
     session.extraCourtForRemainder
@@ -143,7 +168,7 @@ export function calculateSessionFinances(session: BadmintonSession): SessionFina
   }
 
   const rawPerShare = totalCostCents / totalShares
-  const costPerShareCents = roundCents(rawPerShare, session.roundingMode)
+  const costPerShareCents = roundCents(rawPerShare, session.roundingMode, currency)
 
   let expectedTotalCents = 0
   let collectedCents = 0
@@ -153,7 +178,7 @@ export function calculateSessionFinances(session: BadmintonSession): SessionFina
   for (const player of session.players) {
     const validShares = Number.isFinite(player.shares) && player.shares > 0 ? player.shares : 0
     const amount = validShares > 0
-      ? roundCents(rawPerShare * validShares, session.roundingMode)
+      ? roundCents(rawPerShare * validShares, session.roundingMode, currency)
       : 0
 
     playerAmounts[player.id] = amount

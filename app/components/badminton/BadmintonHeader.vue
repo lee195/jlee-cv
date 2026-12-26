@@ -174,7 +174,7 @@ const { isDark, toggleTheme } = useTheme()
 
 const activeLabel = computed(() => {
   const title = activeSession.value.title.trim()
-  return title || activeSession.value.date
+  return title || activeSession.value.date || 'Session'
 })
 
 function onSelectSession(id: string) {

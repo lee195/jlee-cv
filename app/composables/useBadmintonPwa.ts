@@ -41,6 +41,17 @@ export function useBadmintonPwa() {
   let waitingWorker: ServiceWorker | null = null
   let standaloneMedia: MediaQueryList | null = null
   let minimalUiMedia: MediaQueryList | null = null
+  let hadController = false
+  let reloadingForUpdate = false
+  let controllerListenerAttached = false
+
+  function handleControllerChange() {
+    // Only reload when an existing service worker controller is being replaced (an app update),
+    // never on a first-time visit when clients.claim() attaches the initial controller.
+    if (!hadController || reloadingForUpdate) return
+    reloadingForUpdate = true
+    window.location.reload()
+  }
 
   function updateStandaloneStatus() {
     if (typeof window === 'undefined') return
@@ -120,6 +131,7 @@ export function useBadmintonPwa() {
 
   function applyUpdate() {
     if (!waitingWorker) return
+    hadController = true
     waitingWorker.postMessage({ type: 'SKIP_WAITING' })
   }
 
@@ -161,6 +173,10 @@ export function useBadmintonPwa() {
       }
 
       try {
+        hadController = Boolean(navigator.serviceWorker.controller)
+        navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange)
+        controllerListenerAttached = true
+
         const registration = await navigator.serviceWorker.register('/badminton/sw.js', {
           scope: '/badminton'
         })
@@ -181,10 +197,6 @@ export function useBadmintonPwa() {
             }
           })
         })
-
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          window.location.reload()
-        })
       } catch {
         // Service Worker registration can fail on non-HTTPS origins or restricted contexts
       }
@@ -199,6 +211,10 @@ export function useBadmintonPwa() {
     window.removeEventListener('offline', handleOffline)
     window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
     window.removeEventListener('appinstalled', handleAppInstalled)
+    if (controllerListenerAttached && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange)
+      controllerListenerAttached = false
+    }
   })
 
   return {

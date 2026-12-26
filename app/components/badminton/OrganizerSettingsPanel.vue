@@ -355,16 +355,18 @@ const confirmWipe = ref(false)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const importFeedback = ref<{ message: string; isError: boolean } | null>(null)
 
-const currencySymbol = computed(() => getCurrencySymbol(organizer.value.defaultCurrency || 'EUR'))
+const currency = computed(() => organizer.value.defaultCurrency || 'EUR')
+const currencySymbol = computed(() => getCurrencySymbol(currency.value))
 
 function syncDefaultCostInput() {
-  defaultCostPerCourtInput.value = formatCentsForInput(organizer.value.defaultCostPerCourtCents)
+  defaultCostPerCourtInput.value = formatCentsForInput(organizer.value.defaultCostPerCourtCents, currency.value)
 }
 
 watch(
-  () => organizer.value.defaultCostPerCourtCents,
-  (next) => {
-    if (defaultCostPerCourtInput.value === '' && next > 0) {
+  () => [organizer.value.defaultCostPerCourtCents, currency.value] as const,
+  ([next, nextCurrency], oldValues) => {
+    const prevCurrency = oldValues?.[1]
+    if (nextCurrency !== prevCurrency || (defaultCostPerCourtInput.value === '' && next > 0)) {
       syncDefaultCostInput()
     } else if (next === 0 && defaultCostPerCourtInput.value !== '') {
       defaultCostPerCourtInput.value = ''

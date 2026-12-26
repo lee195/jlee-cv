@@ -7,6 +7,7 @@ import { calculateRequiredCourts } from '../app/utils/badminton/courts.ts'
 import {
   calculateSessionFinances,
   formatCents,
+  formatCentsForInput,
   parseCurrencyToCents,
   roundCents
 } from '../app/utils/badminton/finance.ts'
@@ -28,6 +29,7 @@ import {
   createDefaultStoreState,
   createDefaultTemplates,
   createNewSession,
+  createSsrPlaceholderStoreState,
   exportStoreToJson,
   loadStoreFromStorage,
   parseImportedStoreJson,
@@ -130,6 +132,26 @@ describe('Badminton finance calculations', () => {
     assert.equal(roundCents(5000 / 3, 'ceil-50c'), 1700)
     assert.equal(roundCents(1200, 'ceil-10c'), 1200)
     assert.equal(roundCents(1250, 'ceil-50c'), 1250)
+  })
+
+  it('rounds and formats zero-decimal KRW amounts in ₩1 / ₩100 / ₩500 steps', () => {
+    // 10,000 KRW split 3 ways = 3,333.33 KRW = 333333.33 cents
+    assert.equal(roundCents(1000000 / 3, 'exact', 'KRW'), 333300)
+    assert.equal(roundCents(1000000 / 3, 'ceil-10c', 'KRW'), 340000)
+    assert.equal(roundCents(1000000 / 3, 'ceil-50c', 'KRW'), 350000)
+    assert.equal(formatCentsForInput(1500000, 'KRW'), '15000')
+    assert.equal(formatCentsForInput(1250, 'EUR'), '12.50')
+
+    const krwSession = makeSession({
+      costPerCourtCents: 1000000,
+      extraCourtForRemainder: true, // 3 players + opt-in => 1 court => 10,000 KRW total
+      roundingMode: 'ceil-50c',
+      players: makePlayers(3)
+    })
+    const summary = calculateSessionFinances(krwSession, 'KRW')
+    assert.equal(summary.costPerShareCents, 350000)
+    assert.equal(formatCents(summary.costPerShareCents, 'KRW', 'ko'), '3,500원')
+    assert.equal(summary.roundingDeltaCents, 50000)
   })
 
   it('handles zero players safely without NaN or Infinity', () => {
@@ -363,6 +385,25 @@ describe('Local storage persistence and JSON backup portability', () => {
       assert.equal(restoredExcluded.state.sessions[0]!.players.length, 0)
       assert.equal(restoredExcluded.state.sessions[0]!.organizerExcluded, true)
     }
+
+    // Contradictory organizerExcluded=true when an organizer player is present normalizes to false
+    defaultState.sessions[0]!.organizerExcluded = true
+    defaultState.sessions[0]!.players = [
+      { id: 'org-1', name: 'Jisu Lee', shares: 1, paid: true, paidAt: null, isOrganizer: true }
+    ]
+    const restoredContradictory = parseImportedStoreJson(exportStoreToJson(defaultState))
+    assert.equal(restoredContradictory.ok, true)
+    if (restoredContradictory.ok) {
+      assert.equal(restoredContradictory.state.sessions[0]!.organizerExcluded, false)
+    }
+  })
+
+  it('produces a deterministic SSR placeholder state independent of build date or random IDs', () => {
+    const first = createSsrPlaceholderStoreState()
+    const second = createSsrPlaceholderStoreState()
+    assert.deepEqual(first, second)
+    assert.equal(first.sessions[0]!.date, '')
+    assert.equal(first.sessions[0]!.id, 'ssr-placeholder-session')
   })
 })
 

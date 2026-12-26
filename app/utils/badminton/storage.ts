@@ -138,6 +138,52 @@ export function createDefaultStoreState(): BadmintonStoreState {
   }
 }
 
+/**
+ * Deterministic initial state for SSR/prerender so static HTML and initial client
+ * hydration always match regardless of build date, timezone, or random UUIDs.
+ * Real localStorage data (or a fresh today-dated session) replaces this in onMounted.
+ */
+export function createSsrPlaceholderStoreState(): BadmintonStoreState {
+  const organizer = createDefaultOrganizer()
+  const placeholderSession: BadmintonSession = {
+    id: 'ssr-placeholder-session',
+    title: '',
+    date: '',
+    startTime: organizer.defaultStartTime,
+    endTime: organizer.defaultEndTime,
+    venueName: '',
+    venueEmail: '',
+    courtCount: 0,
+    extraCourtForRemainder: false,
+    costPerCourtCents: 0,
+    courtCostCents: 0,
+    extraCostCents: 0,
+    extraCostNote: '',
+    roundingMode: 'exact',
+    organizerExcluded: false,
+    players: [
+      {
+        id: 'ssr-placeholder-organizer',
+        name: getOrganizerDisplayName(organizer),
+        shares: 1,
+        paid: true,
+        paidAt: null,
+        isOrganizer: true
+      }
+    ],
+    createdAt: '',
+    updatedAt: ''
+  }
+  return {
+    schemaVersion: 1,
+    organizer,
+    regulars: [],
+    sessions: [placeholderSession],
+    activeSessionId: placeholderSession.id,
+    templates: createDefaultTemplates()
+  }
+}
+
 function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback
 }
@@ -179,7 +225,7 @@ function sanitizeSession(raw: unknown, organizer: OrganizerProfile): BadmintonSe
   if (!raw || typeof raw !== 'object') return null
   const rec = raw as Record<string, unknown>
   const now = new Date().toISOString()
-  const organizerExcluded = asBoolean(rec.organizerExcluded, false)
+  let organizerExcluded = asBoolean(rec.organizerExcluded, false)
   const organizerName = getOrganizerDisplayName(organizer)
 
   const players = Array.isArray(rec.players)
@@ -194,7 +240,9 @@ function sanitizeSession(raw: unknown, organizer: OrganizerProfile): BadmintonSe
     }
   }
 
-  if (!organizerExcluded && !hasOrganizer) {
+  if (hasOrganizer) {
+    organizerExcluded = false
+  } else if (!organizerExcluded) {
     players.unshift(createOrganizerPlayer(organizer, now))
   }
 

@@ -16,6 +16,7 @@ import {
   createDefaultStoreState,
   createNewSession,
   createOrganizerPlayer,
+  createSsrPlaceholderStoreState,
   exportStoreToJson,
   generateLocalId,
   getOrganizerDisplayName,
@@ -24,8 +25,10 @@ import {
   saveStoreToStorage
 } from '~/utils/badminton/storage'
 
-// Module-level reactive singleton shared across all /badminton components
-const state = ref<BadmintonStoreState>(createDefaultStoreState())
+// Module-level reactive singleton shared across all /badminton components.
+// Initialized deterministically so prerendered HTML matches initial client hydration;
+// real localStorage data (or a fresh today-dated session) loads in onMounted.
+const state = ref<BadmintonStoreState>(createSsrPlaceholderStoreState())
 const isHydrated = ref(false)
 const storageError = ref<string | null>(null)
 let watcherRegistered = false
@@ -84,7 +87,9 @@ export function useBadmintonStore() {
     return state.value.sessions[0]!
   })
 
-  const finances = computed(() => calculateSessionFinances(activeSession.value))
+  const finances = computed(() =>
+    calculateSessionFinances(activeSession.value, state.value.organizer.defaultCurrency || 'EUR')
+  )
   const courtCalculation = computed(() =>
     calculateRequiredCourts(
       activeSession.value.players.length,
@@ -92,12 +97,13 @@ export function useBadmintonStore() {
     )
   )
 
-  const sessionSummaries = computed(() =>
-    state.value.sessions.map((session) => ({
+  const sessionSummaries = computed(() => {
+    const currency = state.value.organizer.defaultCurrency || 'EUR'
+    return state.value.sessions.map((session) => ({
       session,
-      finances: calculateSessionFinances(session)
+      finances: calculateSessionFinances(session, currency)
     }))
-  )
+  })
 
   const totalUnpaidCountAcrossSessions = computed(() =>
     sessionSummaries.value.reduce((sum, item) => sum + item.finances.unpaidCount, 0)
@@ -217,6 +223,10 @@ export function useBadmintonStore() {
       Boolean(state.value.organizer.name.trim()) &&
       clean.toLowerCase() === state.value.organizer.name.trim().toLowerCase()
     )
+
+    if (isOrganizer) {
+      session.organizerExcluded = false
+    }
 
     session.players.push({
       id: generateLocalId(),
