@@ -220,7 +220,7 @@ onUnmounted(() => {
   z-index: 60;
   background: var(--bg-header);
   border-bottom: 1px solid var(--border-color);
-  padding: 0.7rem 0;
+  padding: calc(0.7rem + env(safe-area-inset-top, 0px)) 0 0.7rem;
 }
 
 .bm-header-inner {

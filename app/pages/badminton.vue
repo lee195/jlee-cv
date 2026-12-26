@@ -118,6 +118,7 @@ type BadmintonTab = 'players' | 'finances' | 'messages' | 'organizer'
 useHead({
   title: 'Badminton Session Organizer',
   meta: [
+    { key: 'viewport', name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
     { name: 'description', content: 'Local-only, offline-ready PWA for organizing badminton sessions, player attendance, cost splitting, and booking messages.' },
     { name: 'robots', content: 'noindex, nofollow' },
     { name: 'theme-color', content: '#FAFAFA', media: '(prefers-color-scheme: light)' },
@@ -128,8 +129,8 @@ useHead({
     { name: 'apple-mobile-web-app-title', content: 'Badminton' }
   ],
   link: [
-    { rel: 'manifest', href: '/badminton/manifest.webmanifest' },
-    { rel: 'icon', type: 'image/svg+xml', href: '/badminton/icon.svg' },
+    { rel: 'manifest', href: '/badminton/manifest.webmanifest', crossorigin: 'use-credentials' },
+    { key: 'site-favicon', rel: 'icon', type: 'image/svg+xml', href: '/badminton/icon.svg' },
     { rel: 'apple-touch-icon', href: '/badminton/icon-192.png' }
   ],
   script: [
