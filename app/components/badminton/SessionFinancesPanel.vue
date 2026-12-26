@@ -119,48 +119,111 @@
       </dl>
     </div>
 
-    <!-- Outstanding Quick Settlement -->
+    <!-- Settlement Status -->
     <div class="bm-card">
       <div class="bm-card-head">
-        <h2>Outstanding Payments</h2>
-        <span class="bm-mono bm-hint">{{ unpaidPlayers.length }} remaining</span>
+        <div>
+          <h2>Settlement Status</h2>
+          <p class="bm-hint">Individual payments and reminders are managed in Session &amp; Players.</p>
+        </div>
+        <span
+          v-if="activeSession.players.length > 0"
+          class="bm-status-pill bm-mono"
+          :class="unpaidPlayers.length === 0 ? 'settled' : 'pending'"
+        >
+          {{ unpaidPlayers.length === 0 ? 'Settled' : `${unpaidPlayers.length} unpaid` }}
+        </span>
       </div>
 
       <div v-if="activeSession.players.length === 0" class="bm-empty">
-        Add players in the Session tab to track individual payments.
+        <p class="bm-empty-text">No players in this session yet. Add players to split costs and track payments.</p>
+        <button
+          type="button"
+          class="bm-btn bm-btn-primary bm-btn-sm"
+          @click="emit('go-players')"
+        >
+          Add players in Session →
+        </button>
       </div>
 
       <div v-else-if="unpaidPlayers.length === 0" class="bm-settled">
-        Everyone in this session has paid. Outstanding balance is {{ formatCents(0, currency) }}.
+        <svg
+          class="bm-callout-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </svg>
+        <span>
+          Everyone in this session has paid. Outstanding balance is {{ formatCents(0, currency) }}.
+        </span>
       </div>
 
-      <ul v-else class="bm-unpaid-list">
-        <li v-for="player in unpaidPlayers" :key="player.id" class="bm-unpaid-row">
-          <div>
-            <strong>{{ player.name }}</strong>
-            <span v-if="player.shares !== 1" class="bm-share-pill">×{{ player.shares }}</span>
-            <div class="bm-mono bm-unpaid-amt">
-              {{ formatCents(finances.playerAmounts[player.id] ?? 0, currency) }}
-            </div>
-          </div>
-          <div class="bm-unpaid-actions">
-            <button
-              type="button"
-              class="bm-btn bm-btn-secondary bm-btn-sm"
-              @click="onCopyReminder(player)"
+      <div v-else class="bm-settlement-callout">
+        <div class="bm-settlement-top">
+          <div class="bm-settlement-summary">
+            <svg
+              class="bm-callout-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              Copy reminder
-            </button>
-            <button
-              type="button"
-              class="bm-btn bm-btn-primary bm-btn-sm"
-              @click="togglePlayerPaid(player.id)"
-            >
-              Mark paid
-            </button>
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <strong class="bm-settlement-title">
+              {{ unpaidPlayers.length }} {{ unpaidPlayers.length === 1 ? 'player' : 'players' }} unpaid
+            </strong>
           </div>
-        </li>
-      </ul>
+          <span class="bm-mono bm-settlement-outstanding">
+            {{ formatCents(finances.outstandingCents, currency) }} outstanding
+          </span>
+        </div>
+
+        <div class="bm-progress-row">
+          <div
+            class="bm-progress-track"
+            role="progressbar"
+            :aria-valuenow="paidPercent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-label="`${finances.paidCount} of ${finances.playerCount} players paid`"
+          >
+            <div class="bm-progress-fill" :style="{ width: `${paidPercent}%` }" />
+          </div>
+          <span class="bm-progress-label bm-mono">
+            {{ finances.paidCount }}/{{ finances.playerCount }} paid
+          </span>
+        </div>
+
+        <div class="bm-settlement-footer">
+          <p class="bm-waiting-line">
+            <span class="bm-waiting-label">Waiting on:</span>
+            <span class="bm-waiting-names">{{ unpaidNamesPreview }}</span>
+          </p>
+          <button
+            type="button"
+            class="bm-btn bm-btn-primary bm-btn-sm bm-settlement-cta"
+            @click="emit('go-players')"
+          >
+            Manage payments in Session →
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -168,27 +231,24 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useBadmintonStore } from '~/composables/useBadmintonStore'
-import type { PlayerEntry, RoundingMode } from '~/types/badminton'
+import type { RoundingMode } from '~/types/badminton'
 import {
   formatCents,
   formatCentsForInput,
   getCurrencySymbol,
   parseCurrencyToCents
 } from '~/utils/badminton/finance'
-import { renderIndividualReminder } from '~/utils/badminton/templates'
 
 const emit = defineEmits<{
-  copy: [text: string, label: string]
+  'go-players': []
 }>()
 
 const {
   activeSession,
   organizer,
-  templates,
   finances,
   updateActiveSession,
-  setRoundingMode,
-  togglePlayerPaid
+  setRoundingMode
 } = useBadmintonStore()
 
 const currency = computed(() => organizer.value.defaultCurrency || 'EUR')
@@ -229,17 +289,20 @@ function onExtraInput() {
 
 const unpaidPlayers = computed(() => activeSession.value.players.filter((p) => !p.paid))
 
-function onCopyReminder(player: PlayerEntry) {
-  const amount = finances.value.playerAmounts[player.id] ?? 0
-  const text = renderIndividualReminder(
-    activeSession.value,
-    player,
-    amount,
-    organizer.value,
-    templates.value
-  )
-  emit('copy', text, `Reminder for ${player.name}`)
-}
+const paidPercent = computed(() => {
+  if (finances.value.playerCount === 0) return 0
+  return Math.round((finances.value.paidCount / finances.value.playerCount) * 100)
+})
+
+const MAX_PREVIEW_NAMES = 5
+const unpaidNamesPreview = computed(() => {
+  const names = unpaidPlayers.value.map((p) => p.name)
+  if (names.length <= MAX_PREVIEW_NAMES) {
+    return names.join(', ')
+  }
+  const visible = names.slice(0, MAX_PREVIEW_NAMES).join(', ')
+  return `${visible} +${names.length - MAX_PREVIEW_NAMES} more`
+})
 </script>
 
 <style scoped>
@@ -321,8 +384,36 @@ function onCopyReminder(player: PlayerEntry) {
   color: var(--status-warn);
 }
 
+.bm-status-pill {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+}
+
+.bm-status-pill.settled {
+  background: var(--status-success-soft);
+  border-color: var(--status-success-border);
+  color: var(--status-success);
+}
+
+.bm-status-pill.pending {
+  background: var(--status-warn-soft);
+  border-color: var(--status-warn-border);
+  color: var(--status-warn);
+}
+
+.bm-callout-icon {
+  flex-shrink: 0;
+}
+
 .bm-settled {
-  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--status-success-border);
   background: var(--status-success-soft);
@@ -332,7 +423,11 @@ function onCopyReminder(player: PlayerEntry) {
 }
 
 .bm-empty {
-  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
   text-align: center;
   color: var(--text-muted);
   border: 1px dashed var(--border-color);
@@ -340,48 +435,114 @@ function onCopyReminder(player: PlayerEntry) {
   font-size: 0.9rem;
 }
 
-.bm-unpaid-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+.bm-empty-text {
+  margin: 0;
 }
 
-.bm-unpaid-row {
+.bm-settlement-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-warn-border);
+  background: var(--status-warn-soft);
+}
+
+.bm-settlement-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
   flex-wrap: wrap;
-  padding: 0.7rem 0.85rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  gap: 0.45rem 0.75rem;
 }
 
-.bm-share-pill {
-  margin-left: 0.4rem;
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-}
-
-.bm-unpaid-amt {
-  font-size: 0.88rem;
+.bm-settlement-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   color: var(--status-warn);
-  font-weight: 700;
-  margin-top: 0.1rem;
 }
 
-.bm-unpaid-actions {
+.bm-settlement-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.bm-settlement-outstanding {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--status-warn);
+}
+
+.bm-progress-row {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.75rem;
+}
+
+.bm-progress-track {
+  flex: 1;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  overflow: hidden;
+  border: 1px solid var(--status-warn-border);
+}
+
+.bm-progress-fill {
+  height: 100%;
+  background: var(--status-success);
+  transition: width var(--transition-fast);
+}
+
+.bm-progress-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.bm-settlement-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.9rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--status-warn-border);
+}
+
+.bm-waiting-line {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.bm-waiting-label {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-right: 0.35rem;
+}
+
+.bm-waiting-names {
+  word-break: break-word;
+}
+
+.bm-settlement-cta {
+  flex-shrink: 0;
 }
 
 @media (max-width: 520px) {
   .bm-segment {
     grid-template-columns: 1fr;
+  }
+
+  .bm-settlement-cta {
+    width: 100%;
   }
 }
 </style>
