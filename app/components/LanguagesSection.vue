@@ -2,7 +2,7 @@
   <section id="languages" class="section-container">
     <div class="section-header">
       <h2 class="section-title">
-        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="gradient-text" aria-hidden="true" focusable="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="2" y1="12" x2="22" y2="12"></line>
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
@@ -16,7 +16,7 @@
       <div 
         v-for="lang in languages" 
         :key="lang.name" 
-        class="glass-card lang-card print-break-inside-avoid"
+        class="surface-card lang-card print-break-inside-avoid"
       >
         <div class="lang-header">
           <div class="lang-identity">
@@ -147,8 +147,8 @@ const languages = cvData.languages
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
   flex-shrink: 0;
   background: var(--bg-secondary);
 }
@@ -194,20 +194,21 @@ const languages = cvData.languages
 }
 
 .progress-percent {
-  color: var(--accent-cyan);
-  font-family: var(--font-sans);
+  color: var(--accent);
+  font-family: var(--font-mono);
 }
 
 .progress-bar-bg {
   height: 7px;
-  background: rgba(148, 163, 184, 0.15);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: var(--gradient-accent);
+  background: var(--accent);
   border-radius: var(--radius-full);
   transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -253,10 +254,11 @@ const languages = cvData.languages
   }
   .progress-bar-bg {
     height: 4px;
-    background: #e2e8f0;
+    background: #e4e4e7;
+    border: none;
   }
   .progress-bar-fill {
-    background: #075985;
+    background: #1e40af;
   }
 }
 </style>

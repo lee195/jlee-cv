@@ -2,7 +2,7 @@
   <section id="projects" class="section-container">
     <div class="section-header">
       <h2 class="section-title">
-        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="gradient-text" aria-hidden="true" focusable="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
         </svg>
         My Projects
@@ -15,7 +15,7 @@
       <div
         v-for="proj in cvData.projects"
         :key="proj.id"
-        class="glass-card project-card print-break-inside-avoid"
+        class="surface-card project-card print-break-inside-avoid"
         :class="{ 'has-showcase': proj.showcase }"
         :tabindex="proj.showcase ? 0 : undefined"
         :aria-label="proj.showcase ? `${proj.title}: open case study` : undefined"
@@ -110,13 +110,13 @@ onBeforeUnmount(() => window.removeEventListener('cv:open-project', onOpenEvent)
 /* Clickable cards get an accent border so they read as "there's more here" */
 .project-card.has-showcase {
   cursor: pointer;
-  border-color: color-mix(in srgb, var(--accent-teal) 55%, transparent);
+  border-color: var(--border-accent);
 }
 
 .project-card.has-showcase:hover,
 .project-card.has-showcase:focus-visible {
-  border-color: var(--accent-teal);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-teal) 20%, transparent), var(--shadow-md);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-md);
 }
 
 .project-card.has-showcase:focus-visible {
@@ -131,15 +131,15 @@ onBeforeUnmount(() => window.removeEventListener('cv:open-project', onOpenEvent)
 }
 
 .category-badge {
-  font-size: 0.775rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  padding: 0.25rem 0.65rem;
+  padding: 0.22rem 0.6rem;
   border-radius: var(--radius-sm);
-  background: #0c4a6e;
-  color: #7dd3fc;
-  border: 1px solid #0284c7;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border-accent);
 }
 
 
@@ -177,7 +177,7 @@ onBeforeUnmount(() => window.removeEventListener('cv:open-project', onOpenEvent)
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--accent-cyan);
+  background: var(--accent);
   margin-top: 0.45rem;
   flex-shrink: 0;
 }
@@ -213,14 +213,16 @@ onBeforeUnmount(() => window.removeEventListener('cv:open-project', onOpenEvent)
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
-  background: rgba(148, 163, 184, 0.1);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   color: var(--text-secondary);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .icon-link:hover {
-  background: var(--accent-cyan);
-  color: #ffffff;
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--cta-text);
 }
 
 @media print {
@@ -238,8 +240,8 @@ onBeforeUnmount(() => window.removeEventListener('cv:open-project', onOpenEvent)
     font-size: 7pt;
     padding: 0.05rem 0.4rem;
     background: transparent;
-    color: #075985;
-    border-color: #075985;
+    color: #1e40af;
+    border-color: #1e40af;
   }
   .project-title {
     font-size: 11pt;

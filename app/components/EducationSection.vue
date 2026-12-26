@@ -5,7 +5,7 @@
       <div class="edu-col">
         <div class="section-header">
           <h2 class="section-title">
-            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="gradient-text" aria-hidden="true" focusable="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
               <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
             </svg>
@@ -13,7 +13,7 @@
           </h2>
         </div>
 
-        <div v-for="(edu, index) in education" :key="index" class="glass-card edu-card print-break-inside-avoid">
+        <div v-for="(edu, index) in education" :key="index" class="surface-card edu-card print-break-inside-avoid">
           <div class="edu-top">
             <h3 class="edu-degree">{{ edu.degree }}</h3>
           </div>
@@ -26,7 +26,7 @@
       <div class="cert-col">
         <div class="section-header">
           <h2 class="section-title">
-            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="gradient-text" aria-hidden="true" focusable="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <circle cx="12" cy="8" r="7"></circle>
               <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
             </svg>
@@ -35,7 +35,7 @@
         </div>
 
         <div class="cert-list">
-          <div v-for="(cert, index) in certifications" :key="index" class="glass-card cert-card print-break-inside-avoid">
+          <div v-for="(cert, index) in certifications" :key="index" class="surface-card cert-card print-break-inside-avoid">
             <div class="cert-icon-box">★</div>
             <div class="cert-info">
               <h3 class="cert-title">{{ cert.title }}</h3>
@@ -85,7 +85,7 @@ const certifications = cvData.certifications
 }
 
 .edu-institution {
-  color: var(--accent-cyan);
+  color: var(--accent);
   font-weight: 600;
   font-size: 0.95rem;
   margin-bottom: 0.5rem;
@@ -114,8 +114,9 @@ const certifications = cvData.certifications
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
-  background: rgba(56, 189, 248, 0.15);
-  color: var(--accent-cyan);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-accent);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;

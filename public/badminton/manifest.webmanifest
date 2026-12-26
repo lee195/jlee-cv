@@ -1,0 +1,32 @@
+{
+  "id": "/badminton",
+  "name": "Badminton Session Organizer",
+  "short_name": "Badminton",
+  "description": "Local-only badminton session, player roster, and cost organizer.",
+  "start_url": "/badminton",
+  "scope": "/badminton",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0C0C0E",
+  "theme_color": "#0C0C0E",
+  "icons": [
+    {
+      "src": "/badminton/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/badminton/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/badminton/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

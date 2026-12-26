@@ -2,7 +2,7 @@
   <section id="experience" class="section-container">
     <div class="section-header">
       <h2 class="section-title">
-        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="gradient-text" aria-hidden="true" focusable="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
           <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
         </svg>
@@ -20,7 +20,7 @@
         </div>
 
         <!-- Experience Card -->
-        <div class="glass-card exp-card print-break-inside-avoid">
+        <div class="surface-card exp-card print-break-inside-avoid">
           <div class="exp-header">
             <div>
               <h3 class="exp-role">{{ exp.role }}</h3>
@@ -90,12 +90,11 @@ const experiences = cvData.experiences
 }
 
 .marker-dot {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--gradient-accent);
-  box-shadow: var(--shadow-glow);
-  margin-top: 1.5rem;
+  background: var(--accent);
+  margin-top: 1.65rem;
 }
 
 .marker-line {
@@ -136,7 +135,7 @@ const experiences = cvData.experiences
 }
 
 .exp-company {
-  color: var(--accent-cyan);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -168,7 +167,7 @@ const experiences = cvData.experiences
 }
 
 .check-icon {
-  color: var(--accent-emerald);
+  color: var(--status-success);
   flex-shrink: 0;
   margin-top: 0.2rem;
 }

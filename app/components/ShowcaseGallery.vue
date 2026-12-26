@@ -83,7 +83,7 @@ function step(delta: number) {
 }
 
 .stage:focus-visible {
-  outline: 2px solid var(--accent-cyan);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -105,16 +105,16 @@ function step(delta: number) {
   justify-content: center;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
-  background: var(--bg-glass);
+  background: var(--bg-card);
   color: var(--text-primary);
   cursor: pointer;
-  opacity: 0.85;
+  opacity: 0.92;
   transition: opacity var(--transition-fast), border-color var(--transition-fast);
 }
 
 .nav:hover {
   opacity: 1;
-  border-color: var(--accent-cyan);
+  border-color: var(--accent);
 }
 
 .prev { left: 0.6rem; }
@@ -131,7 +131,7 @@ function step(delta: number) {
   padding: 0.5rem 0.85rem;
   font-size: 0.8rem;
   color: var(--text-secondary);
-  background: var(--bg-glass);
+  background: var(--bg-card);
   border-top: 1px solid var(--border-color);
 }
 
@@ -172,7 +172,7 @@ function step(delta: number) {
 .thumb:hover,
 .thumb.active {
   opacity: 1;
-  border-color: var(--accent-cyan);
+  border-color: var(--accent);
 }
 
 @media (max-width: 640px) {

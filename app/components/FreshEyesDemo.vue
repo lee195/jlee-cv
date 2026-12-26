@@ -350,8 +350,8 @@ onBeforeUnmount(clear)
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--gradient-accent);
-  color: #fff;
+  background: var(--cta-bg);
+  color: var(--cta-text);
   font: 700 0.9rem var(--font-heading);
   flex-shrink: 0;
 }
@@ -454,8 +454,8 @@ onBeforeUnmount(clear)
 .verdict {
   padding: 0.7rem 0.85rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(225, 29, 72, 0.5);
-  background: rgba(225, 29, 72, 0.08);
+  border: 1px solid var(--status-danger-border);
+  background: var(--status-danger-soft);
   animation: rise 0.3s ease;
 }
 
@@ -510,8 +510,8 @@ onBeforeUnmount(clear)
 }
 
 .replay:hover {
-  color: var(--accent-cyan);
-  border-color: var(--accent-cyan);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

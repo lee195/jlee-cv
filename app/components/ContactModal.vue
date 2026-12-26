@@ -8,7 +8,7 @@
     >
       <div
         ref="modalBox"
-        class="glass-card modal-box animate-fade-in"
+        class="surface-card modal-box animate-fade-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -139,8 +139,7 @@ function handleSubmit() {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
+  background: rgba(9, 9, 11, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,7 +183,7 @@ function handleSubmit() {
 }
 
 .contact-quick {
-  background: rgba(148, 163, 184, 0.08);
+  background: var(--bg-secondary);
   border-radius: var(--radius-sm);
   padding: 1rem;
   margin-bottom: 1.5rem;
@@ -216,7 +215,7 @@ function handleSubmit() {
 .quick-value {
   font-family: var(--font-mono);
   font-size: 0.95rem;
-  color: var(--accent-cyan);
+  color: var(--accent);
 }
 
 .contact-form {
@@ -250,9 +249,9 @@ function handleSubmit() {
 }
 
 .form-input:focus {
-  outline: 2px solid var(--accent-cyan);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
-  border-color: var(--accent-cyan);
+  border-color: var(--accent);
 }
 
 .modal-actions {
@@ -265,9 +264,9 @@ function handleSubmit() {
 .success-toast {
   margin-top: 1rem;
   padding: 0.75rem;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid var(--accent-emerald);
-  color: var(--accent-emerald);
+  background: var(--status-success-soft);
+  border: 1px solid var(--status-success-border);
+  color: var(--status-success);
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   text-align: center;

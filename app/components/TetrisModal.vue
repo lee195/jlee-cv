@@ -79,8 +79,7 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
+  background: rgba(9, 9, 11, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,8 +91,8 @@ onBeforeUnmount(() => {
   width: min(960px, calc(100vw - 2rem), calc((100dvh - 2rem - 2.5rem) * 1.5));
   display: flex;
   flex-direction: column;
-  background: #0b0d12;
-  border: 1px solid var(--border-color);
+  background: #0c0c0e;
+  border: 1px solid #27272a;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   overflow: hidden;
@@ -109,19 +108,19 @@ onBeforeUnmount(() => {
   gap: 0.75rem;
   height: 2.5rem;
   padding: 0 0.5rem 0 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #27272a;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: #cbd5e1;
+  color: #d4d4d8;
 }
 
 .tetris-title {
   font-weight: 600;
-  color: #f8fafc;
+  color: #fafafa;
 }
 
 .tetris-hint {
-  color: #64748b;
+  color: #a1a1aa;
 }
 
 .close-btn {
@@ -131,7 +130,7 @@ onBeforeUnmount(() => {
   background: transparent;
   border: none;
   border-radius: var(--radius-sm);
-  color: #cbd5e1;
+  color: #d4d4d8;
   cursor: pointer;
 }
 
@@ -145,6 +144,6 @@ onBeforeUnmount(() => {
   width: 100%;
   aspect-ratio: 3 / 2;
   border: 0;
-  background: #0b0d12;
+  background: #0c0c0e;
 }
 </style>
