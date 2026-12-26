@@ -217,8 +217,42 @@
           class="bm-btn bm-btn-secondary bm-btn-sm"
           @click="editPaymentOpen = !editPaymentOpen"
         >
-          {{ editPaymentOpen ? 'Hide templates' : 'Edit templates' }}
+          {{ editPaymentOpen ? 'Hide template' : 'Edit template' }}
         </button>
+      </div>
+
+      <!-- Editable Group Payment Template -->
+      <div v-if="editPaymentOpen" class="bm-template-editor">
+        <div class="bm-editor-head">
+          <strong>Custom {{ templates.paymentLang.toUpperCase() }} Group Payment Template</strong>
+          <button
+            type="button"
+            class="bm-link-btn"
+            @click="resetPaymentTemplate(templates.paymentLang)"
+          >
+            Reset to default
+          </button>
+        </div>
+
+        <div class="bm-placeholder-chips">
+          <span class="bm-hint">Placeholders:</span>
+          <button
+            v-for="token in PAYMENT_PLACEHOLDERS"
+            :key="token"
+            type="button"
+            class="bm-token-chip"
+            @click="appendPaymentToken(token)"
+          >
+            {{ token }}
+          </button>
+        </div>
+
+        <textarea
+          class="bm-textarea bm-mono"
+          rows="7"
+          :value="currentPaymentTemplate"
+          @input="onEditPaymentTemplate"
+        />
       </div>
 
       <!-- Individual Unpaid Reminders -->
@@ -265,59 +299,35 @@
           >
             {{ selectedReminderCopyButtonText }}
           </button>
-        </div>
-      </div>
-
-      <!-- Editable Payment & Reminder Templates -->
-      <div v-if="editPaymentOpen" class="bm-template-editor">
-        <div class="bm-editor-head">
-          <strong>Custom {{ templates.paymentLang.toUpperCase() }} Group Payment Template</strong>
           <button
             type="button"
-            class="bm-link-btn"
-            @click="resetPaymentTemplate(templates.paymentLang)"
+            class="bm-btn bm-btn-secondary bm-btn-sm"
+            @click="editReminderOpen = !editReminderOpen"
           >
-            Reset to default
+            {{ editReminderOpen ? 'Hide template' : 'Edit template' }}
           </button>
         </div>
 
-        <div class="bm-placeholder-chips">
-          <span class="bm-hint">Placeholders:</span>
-          <button
-            v-for="token in PAYMENT_PLACEHOLDERS"
-            :key="token"
-            type="button"
-            class="bm-token-chip"
-            @click="appendPaymentToken(token)"
-          >
-            {{ token }}
-          </button>
+        <!-- Editable Individual Reminder Template -->
+        <div v-if="editReminderOpen" class="bm-template-editor">
+          <div class="bm-editor-head">
+            <strong>Custom {{ templates.paymentLang.toUpperCase() }} Individual Reminder Template</strong>
+            <button
+              type="button"
+              class="bm-link-btn"
+              @click="resetReminderTemplate(templates.paymentLang)"
+            >
+              Reset to default
+            </button>
+          </div>
+
+          <textarea
+            class="bm-textarea bm-mono"
+            rows="4"
+            :value="currentReminderTemplate"
+            @input="onEditReminderTemplate"
+          />
         </div>
-
-        <textarea
-          class="bm-textarea bm-mono"
-          rows="7"
-          :value="currentPaymentTemplate"
-          @input="onEditPaymentTemplate"
-        />
-
-        <div class="bm-editor-head" style="margin-top: 0.75rem;">
-          <strong>Custom {{ templates.paymentLang.toUpperCase() }} Individual Reminder Template</strong>
-          <button
-            type="button"
-            class="bm-link-btn"
-            @click="resetReminderTemplate(templates.paymentLang)"
-          >
-            Reset to default
-          </button>
-        </div>
-
-        <textarea
-          class="bm-textarea bm-mono"
-          rows="4"
-          :value="currentReminderTemplate"
-          @input="onEditReminderTemplate"
-        />
       </div>
     </div>
   </section>
@@ -362,6 +372,7 @@ const {
 
 const editReservationOpen = ref(false)
 const editPaymentOpen = ref(false)
+const editReminderOpen = ref(false)
 const selectedReminderPlayerId = ref<string | null>(null)
 
 const currency = computed(() => organizer.value.defaultCurrency || 'EUR')
