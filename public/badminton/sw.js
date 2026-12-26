@@ -1,5 +1,5 @@
 // Scoped Service Worker for /badminton (offline-first, strictly same-origin, read-only cache)
-const CACHE_NAME = 'badminton-pwa-v2'
+const CACHE_NAME = 'badminton-pwa-v3'
 const PRECACHE_URLS = [
   '/badminton',
   '/badminton/manifest.webmanifest',
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && !response.redirected) {
             const copy = response.clone()
             caches.open(CACHE_NAME).then((cache) => cache.put('/badminton', copy))
           }

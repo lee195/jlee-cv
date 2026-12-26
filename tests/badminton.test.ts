@@ -475,6 +475,13 @@ describe('Badminton PWA install detection and action resolution', () => {
     )
     assert.equal(
       detectPwaPlatform(
+        'Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Waterfox/140.0',
+        5
+      ),
+      'android-firefox'
+    )
+    assert.equal(
+      detectPwaPlatform(
         'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
         0
       ),
@@ -532,6 +539,40 @@ describe('Badminton PWA install detection and action resolution', () => {
     assert.equal(
       resolveInstallAction({ isStandalone: false, hasNativePrompt: false, platform: 'desktop' }),
       'hidden'
+    )
+  })
+
+  it('links manifest with use-credentials and ships a valid standalone manifest', () => {
+    const root = join(import.meta.dirname, '..')
+    const pageSource = readFileSync(join(root, 'app/pages/badminton.vue'), 'utf8')
+    assert.match(
+      pageSource,
+      /rel:\s*'manifest'[^}]*crossorigin:\s*'use-credentials'/
+    )
+
+    const manifest = JSON.parse(
+      readFileSync(join(root, 'public/badminton/manifest.webmanifest'), 'utf8')
+    ) as {
+      name: string
+      short_name: string
+      start_url: string
+      scope: string
+      display: string
+      icons: { src: string; sizes: string; purpose?: string }[]
+    }
+
+    assert.ok(manifest.name || manifest.short_name)
+    assert.equal(manifest.display, 'standalone')
+    assert.ok(manifest.start_url.startsWith(manifest.scope))
+    assert.ok(
+      manifest.icons.some(
+        (icon) => icon.sizes === '192x192' && (!icon.purpose || icon.purpose.includes('any'))
+      )
+    )
+    assert.ok(
+      manifest.icons.some(
+        (icon) => icon.sizes === '512x512' && (!icon.purpose || icon.purpose.includes('any'))
+      )
     )
   })
 })

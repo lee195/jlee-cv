@@ -124,18 +124,18 @@
           </li>
         </ol>
 
-        <!-- Android Firefox -->
+        <!-- Android Firefox / Waterfox -->
         <ol v-else-if="platform === 'android-firefox'" class="bm-install-steps">
           <li class="bm-install-step">
             <span class="bm-step-num">1</span>
             <div class="bm-step-body">
-              Tap the browser menu (<span class="bm-inline-chip">⋮</span>) in Firefox.
+              Tap the browser menu (<span class="bm-inline-chip">⋮</span>).
             </div>
           </li>
           <li class="bm-install-step">
             <span class="bm-step-num">2</span>
             <div class="bm-step-body">
-              Tap <strong>Install</strong> (or <strong>Add to Home screen</strong>) and confirm.
+              Tap <strong>Add app to Home screen</strong> (or <strong>Install</strong>) and confirm.
             </div>
           </li>
         </ol>
@@ -151,7 +151,7 @@
           <li class="bm-install-step">
             <span class="bm-step-num">2</span>
             <div class="bm-step-body">
-              Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>).
+              Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong> → <strong>Install</strong>).
             </div>
           </li>
           <li class="bm-install-step">
@@ -162,7 +162,11 @@
           </li>
         </ol>
 
-        <p v-if="showPrivateTabTip" class="bm-pwa-tip">
+        <p v-if="platform === 'android-firefox'" class="bm-pwa-tip">
+          Tip: If the menu only shows <strong>Add to Home screen</strong> (without "app"), reload once in a regular tab — plain shortcuts open in the browser instead of standalone app view.
+        </p>
+
+        <p v-else-if="showPrivateTabTip" class="bm-pwa-tip">
           Tip: Private or Incognito tabs may hide the install option — open in a regular browser tab if needed.
         </p>
 
@@ -233,7 +237,7 @@ const subtitle = computed(() => {
     case 'in-app-android':
       return 'Switch to Chrome to install this app on your phone.'
     case 'android-firefox':
-      return 'Add Badminton Organizer to your home screen in Firefox.'
+      return 'Install Badminton Organizer as a home screen web app.'
     default:
       return 'Add Badminton Organizer to your phone home screen.'
   }

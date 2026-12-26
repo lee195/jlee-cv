@@ -8,6 +8,8 @@ const badmintonCsp = [
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'none'"
@@ -35,6 +37,7 @@ export default defineNuxtConfig({
     '/badminton/manifest.webmanifest': {
       headers: {
         'Content-Type': 'application/manifest+json; charset=utf-8',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Robots-Tag': 'noindex, nofollow'
       }
     }
@@ -45,7 +48,7 @@ export default defineNuxtConfig({
       title: 'Jisu Lee — Senior Full Stack Software Engineer',
       meta: [
         { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { key: 'viewport', name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: 'Professional CV and Portfolio of Jisu Lee, Senior Full Stack & Software Engineer specializing in Vue, Nuxt, TypeScript, Node.js, and Cloud Architecture.' },
         { name: 'theme-color', content: '#FAFAFA', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#0C0C0E', media: '(prefers-color-scheme: dark)' },
@@ -59,7 +62,7 @@ export default defineNuxtConfig({
         }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
+        { key: 'site-favicon', rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
       ]
     }
   }

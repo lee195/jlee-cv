@@ -44,7 +44,7 @@ export function detectPwaPlatform(userAgent: string, maxTouchPoints = 0): PwaIns
   }
 
   if (isAndroid) {
-    if (/Firefox/i.test(ua)) {
+    if (/(Firefox|Waterfox|Fennec)/i.test(ua)) {
       return 'android-firefox'
     }
     if (/(Chrome|EdgA|SamsungBrowser|OPR|Brave)/i.test(ua)) {
