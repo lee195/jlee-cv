@@ -15,10 +15,48 @@ const badmintonCsp = [
   "form-action 'none'"
 ].join('; ')
 
+const clubCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join('; ')
+
+const clubNoCacheHeaders = {
+  'X-Robots-Tag': 'noindex, nofollow',
+  'Cache-Control': 'private, no-store',
+  Vary: 'Cookie'
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  modules: ['nuxt-auth-utils'],
+  // Keep nuxt-auth-utils strictly server-side so no global client session plugin
+  // or /api/_auth/session fetch ever leaks onto / or the zero-network /badminton PWA.
+  auth: {
+    serverUtilsOnly: true
+  },
   css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    databaseUrl: '',
+    clubOrganizerPassphraseHash: '',
+    session: {
+      name: 'club-participant-session',
+      maxAge: 60 * 60 * 24 * 30,
+      cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isProd,
+        path: '/'
+      }
+    }
+  },
   routeRules: {
     '/badminton': {
       prerender: true,
@@ -40,6 +78,24 @@ export default defineNuxtConfig({
         'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Robots-Tag': 'noindex, nofollow'
       }
+    },
+    '/club': {
+      prerender: false,
+      headers: {
+        ...clubNoCacheHeaders,
+        ...(isProd ? { 'Content-Security-Policy': clubCsp } : {})
+      }
+    },
+    '/club/**': {
+      prerender: false,
+      headers: {
+        ...clubNoCacheHeaders,
+        ...(isProd ? { 'Content-Security-Policy': clubCsp } : {})
+      }
+    },
+    '/api/club/**': {
+      prerender: false,
+      headers: clubNoCacheHeaders
     }
   },
   app: {

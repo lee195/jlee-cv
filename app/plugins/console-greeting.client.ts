@@ -1,6 +1,9 @@
 // A hello for anyone who opens devtools, plus a small capture-the-flag.
 export default defineNuxtPlugin(() => {
-  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/badminton')) {
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.pathname.startsWith('/badminton') || window.location.pathname.startsWith('/club'))
+  ) {
     return
   }
 

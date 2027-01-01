@@ -8,11 +8,21 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "club:hash-passphrase": "node --experimental-strip-types scripts/hash-passphrase.mjs",
     "sync:tetris": "cp ../tetris/src/frontend/style.css public/tetris/ && rm -rf public/tetris/js && cp -R ../tetris/src/frontend/js public/tetris/js"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "drizzle-orm": "^0.45.4",
     "nuxt": "^4.5.2",
+    "nuxt-auth-utils": "^0.6.5",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11"
   }
 }

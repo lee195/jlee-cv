@@ -26,7 +26,7 @@
    - **Never stored in git, Vercel env, or Neon Postgres:** IBAN, BIC, bank account holder, bank name, PayPal handle, phone numbers, organiser personal email, venue booking email, or message templates.
    - **Stored in Neon Postgres (minimal):** Participant allowlist emails (lowercased, strictly for Google OAuth verification) + display nicknames + session schedules, signups, headcounts, and cent amounts/paid flags.
    - **Stored locally on the organiser's device (`localStorage`):** Payment details, organiser/venue contact info, and DE/KO message templates (with JSON export/import and local wipe, matching `/badminton`'s local-only model). Message rendering merges the live DB session roster/amounts with local-only payment info **entirely in the browser** — those payment fields are never transmitted over the network.
-2. **Zero secrets in git:** All runtime secrets live in Vercel Environment Variables (`DATABASE_URL`, Google OAuth credentials, `NUXT_SESSION_PASSWORD`, `NUXT_CLUB_ORGANIZER_PASSPHRASE_HASH`).
+2. **Zero secrets in git:** All runtime secrets live in Vercel Environment Variables (`DATABASE_URL`, Google OAuth credentials, `NUXT_APP_SECRET`, `NUXT_CLUB_ORGANIZER_PASSPHRASE_HASH`).
 3. **UI-shell-only client bundles:** `/club` and `/club/organizer` `.vue` files contain zero private data. All club data is loaded at runtime from authenticated `/api/club/**` endpoints.
 4. **Strict response projection (least privilege):**
    - Participants only see non-draft sessions, confirmed/waitlisted display names + guest counts (never other members' emails, Google IDs, or payment status), and **only their own** owed amount and `paid` flag once a session is `finalized`.
@@ -207,7 +207,7 @@ Used strictly client-side in `/club/organizer` to render copy-pasteable court re
 | Variable | Purpose | Where Set |
 | --- | --- | --- |
 | `DATABASE_URL` | Neon Postgres connection string | Auto-wired by Vercel Marketplace Neon integration (`.env` locally) |
-| `NUXT_SESSION_PASSWORD` | 32+ char secret sealing `HttpOnly` cookies | Vercel Env Vars (`.env` locally) |
+| `NUXT_APP_SECRET` | 32+ char secret sealing `HttpOnly` cookies | Vercel Env Vars (`.env` locally) |
 | `NUXT_OAUTH_GOOGLE_CLIENT_ID` | Google OAuth 2.0 Web Client ID | Google Cloud Console → Vercel Env Vars |
 | `NUXT_OAUTH_GOOGLE_CLIENT_SECRET` | Google OAuth 2.0 Client Secret | Google Cloud Console → Vercel Env Vars |
 | `NUXT_CLUB_ORGANIZER_PASSPHRASE_HASH` | `scrypt` salt:hash of organiser passphrase | Generated via `scripts/hash-passphrase.mjs` → Vercel Env Vars |
