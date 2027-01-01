@@ -15,22 +15,27 @@
 | **Participant Auth** | **Option B — Google OAuth + DB-managed email allowlist** (`nuxt-auth-utils`). |
 | **Organiser Auth** | **Option A — Passphrase + signed `HttpOnly` cookie** (`scrypt` hash in Vercel env var + DB-backed rate limiting). |
 | **Database** | **Neon Postgres** (Vercel Marketplace integration, auto-wired `DATABASE_URL`) via `@neondatabase/serverless` + `drizzle-orm`. |
-| **v1 Scope** | 1-tap Join/Leave with optional cutoff & waitlist; guest signups (+1 / extra shares); organiser-managed email allowlist in UI; per-participant owed share & payment instructions (PayPal/IBAN) once a session is finalized. |
+| **Data Minimization** | **No PII stored on the server/DB aside from participant allowlist emails** (needed for Google OAuth matching). All payment & contact info (IBAN, BIC, bank holder, PayPal handle, phone, venue/organiser emails, custom message templates) stays **strictly in the organiser's device `localStorage`**, and copy-pasteable messages are generated 100% locally in the browser. |
+| **v1 Scope** | 1-tap Join/Leave with optional cutoff & waitlist; guest signups (+1 / extra shares); organiser-managed email allowlist in UI; per-participant owed share & paid/unpaid status once finalized; local-only organiser message helpers (reservation email, group payment notice, 1-on-1 reminders) for copy/paste into messaging apps. |
 
 ---
 
-## 2. Security & Public-Repo Boundaries
+## 2. Security, Privacy & Public-Repo Boundaries
 
-1. **Zero secrets or PII in git:** No emails, IBANs, PayPal handles, session data, or passphrases are ever committed to `lee195/jlee-cv`. All configuration lives in Vercel env vars (`DATABASE_URL`, OAuth credentials, session secret, passphrase hash) and Neon Postgres.
-2. **UI-shell-only client bundles:** `/club` and `/club/organizer` `.vue` files contain zero private content. All data is loaded at runtime from authenticated `/api/club/**` endpoints.
-3. **Strict response projection (least privilege):**
-   - Participants only see non-draft sessions, confirmed/waitlisted display names + guest counts (no other members' emails, Google IDs, or payment status), and **only their own** owed amount/paid flag + payment instructions once a session is `finalized`.
-   - Organiser settings (IBAN/PayPal/venue defaults/templates) and the full member allowlist are only readable/writable by an authenticated organiser.
-4. **Instant allowlist revocation:** `requireParticipant(event)` checks the sealed cookie **and** verifies `club_members.active = true` in Neon on every request, so deactivating a member in the Organiser UI cuts off access immediately.
-5. **No caching / no indexing / no prerendering:**
+1. **Email-only server PII (strict data minimization):**
+   - **Never stored in git, Vercel env, or Neon Postgres:** IBAN, BIC, bank account holder, bank name, PayPal handle, phone numbers, organiser personal email, venue booking email, or message templates.
+   - **Stored in Neon Postgres (minimal):** Participant allowlist emails (lowercased, strictly for Google OAuth verification) + display nicknames + session schedules, signups, headcounts, and cent amounts/paid flags.
+   - **Stored locally on the organiser's device (`localStorage`):** Payment details, organiser/venue contact info, and DE/KO message templates (with JSON export/import and local wipe, matching `/badminton`'s local-only model). Message rendering merges the live DB session roster/amounts with local-only payment info **entirely in the browser** — those payment fields are never transmitted over the network.
+2. **Zero secrets in git:** All runtime secrets live in Vercel Environment Variables (`DATABASE_URL`, Google OAuth credentials, `NUXT_SESSION_PASSWORD`, `NUXT_CLUB_ORGANIZER_PASSPHRASE_HASH`).
+3. **UI-shell-only client bundles:** `/club` and `/club/organizer` `.vue` files contain zero private data. All club data is loaded at runtime from authenticated `/api/club/**` endpoints.
+4. **Strict response projection (least privilege):**
+   - Participants only see non-draft sessions, confirmed/waitlisted display names + guest counts (never other members' emails, Google IDs, or payment status), and **only their own** owed amount and `paid` flag once a session is `finalized`.
+   - The member email allowlist and full payment ledger are only accessible to an authenticated organiser.
+5. **Instant allowlist revocation:** `requireParticipant(event)` checks the sealed cookie **and** verifies `club_members.active = true` in Neon on every request, so deactivating a member in the Organiser UI cuts off access immediately.
+6. **No caching / no indexing / no prerendering:**
    - `nuxt.config.ts` sets `prerender: false`, `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store`, and `Vary: Cookie` on `/club`, `/club/**`, and `/api/club/**`.
    - Scoped CSP on `/club` and `/club/**` (`connect-src 'self'`, `frame-ancestors 'none'`).
-6. **Zero impact on `/` and `/badminton`:** Existing `/badminton` stays prerendered, offline-first, and 100% local-only (all 21 existing unit + static zero-network audit tests remain untouched and green).
+7. **Zero impact on `/` and `/badminton`:** Existing `/badminton` stays prerendered, offline-first, and 100% local-only (all 21 existing unit + static zero-network audit tests remain untouched and green).
 
 ---
 
@@ -47,7 +52,7 @@
 - `POST /api/club/auth/logout` clears the participant session.
 
 ### Organiser Auth (Passphrase + Signed Cookie)
-- Uses a **separate** sealed `HttpOnly; Secure; SameSite=Lax` cookie (`club_organizer_session`, e.g. 7-day sliding or 24h TTL) so organiser and participant sessions never clobber each other.
+- Uses a **separate** sealed `HttpOnly; Secure; SameSite=Lax` cookie (`club_organizer_session`, e.g., 7-day TTL) so organiser and participant sessions never clobber each other.
 - Flow:
   1. Organiser visits `/club/organizer` and enters the passphrase → `POST /api/club/auth/organizer/login`.
   2. Server hashes the client IP (with server salt) and checks `club_auth_attempts` in Neon (e.g., max 5 failures per 15-minute window → HTTP `429`).
@@ -57,33 +62,37 @@
 
 ---
 
-## 4. Database Schema (Neon Postgres + Drizzle ORM)
+## 4. Storage Split: Neon Postgres vs. Organiser Device Storage
 
+### A. Server Database (Neon Postgres + Drizzle ORM — Email-Only PII)
 Driver: `@neondatabase/serverless` (HTTP/WebSocket driver built for Vercel serverless) + `drizzle-orm` + `drizzle-kit`.
 
 ```text
-club_settings (singleton, id = 1)
-├── organizer_name, organizer_email, organizer_phone
-├── paypal_handle, bank_account_holder, iban, bic, bank_name
-├── default_venue_name, default_venue_email
-├── default_cost_per_court_cents, default_start_time, default_end_time, default_currency
-├── templates_json (JSONB: reservation/payment/reminder overrides & language prefs)
+club_settings (singleton, id = 1 — non-PII club session defaults only)
+├── default_venue_name (text NOT NULL DEFAULT '')
+├── default_cost_per_court_cents (integer NOT NULL DEFAULT 0)
+├── default_start_time (text NOT NULL DEFAULT '19:00')
+├── default_end_time (text NOT NULL DEFAULT '21:00')
+├── default_currency (text NOT NULL DEFAULT 'EUR')
+├── default_rounding_mode (text NOT NULL DEFAULT 'exact')
+├── default_allow_guests (boolean NOT NULL DEFAULT true)
+├── default_max_guests_per_member (integer NOT NULL DEFAULT 2)
 └── updated_at
 
-club_members (participant allowlist)
+club_members (participant allowlist — ONLY table containing PII: email)
 ├── id (uuid PK)
 ├── email (text UNIQUE NOT NULL, always stored lowercased)
-├── display_name (text NOT NULL)
+├── display_name (text NOT NULL — short nickname shown on roster)
 ├── google_sub (text UNIQUE NULL)
 ├── active (boolean NOT NULL DEFAULT true)
 ├── created_at, updated_at
 
-club_sessions
+club_sessions (non-PII schedule, capacity & cost metadata)
 ├── id (uuid PK)
 ├── title (text NOT NULL DEFAULT '')
 ├── date (text NOT NULL — YYYY-MM-DD)
 ├── start_time (text NOT NULL), end_time (text NOT NULL)
-├── venue_name (text NOT NULL DEFAULT ''), venue_email (text NOT NULL DEFAULT '')
+├── venue_name (text NOT NULL DEFAULT '')
 ├── status (text NOT NULL — 'draft' | 'open' | 'locked' | 'finalized' | 'cancelled')
 ├── signup_cutoff_at (timestamptz NULL)
 ├── max_players (integer NULL — NULL = unlimited; counts total slots incl. guests)
@@ -119,6 +128,14 @@ club_auth_attempts (organiser passphrase brute-force guard)
 └── locked_until (timestamptz NULL)
 ```
 
+### B. Organiser Device Storage (`localStorage` — Never Sent to Server)
+Stored under a dedicated key (e.g., `jlee-club-organizer-local-v1`), with JSON export/import and wipe:
+- Organiser contact details (`name`, `email`, `phone`, `defaultVenueEmail`)
+- Payment instructions (`paypalHandle`, `bankAccountHolder`, `iban`, `bic`, `bankName`)
+- Bilingual DE/KO message templates & overrides (`TemplatePreferences`)
+
+Used strictly client-side in `/club/organizer` to render copy-pasteable court reservation emails (`mailto:` + text), group payment notices, and 1-on-1 unpaid reminders for pasting into WhatsApp/KakaoTalk/Signal/etc.
+
 ### Waitlist & Capacity Semantics
 - **Slot count per signup:** `1 + guest_count` (the participant + any guests they bring).
 - **On Join / Guest Increase (inside a Postgres transaction locking the session row):**
@@ -144,15 +161,14 @@ club_auth_attempts (organiser passphrase brute-force guard)
 
 ### Participant (`requireParticipant`)
 - `GET /api/club/sessions` — returns upcoming + recent non-draft sessions with:
-  - Session metadata, `status`, `signupCutoffAt`, `isCutoffPassed`, `maxPlayers`, confirmed slot count, calculated `courtCount`, estimated cost per share.
-  - Roster lists (`confirmed`, `waitlisted`) containing **only** `{ id, displayName, guestCount, isMe }` (no emails or other players' payment state).
-  - `mySignup`: `{ id, state, guestCount, shares, paid, owedCents } | null`.
-  - `paymentInfo`: populated **only** when `status === 'finalized'` and `mySignup?.state === 'confirmed'` (`{ currency, paypalHandle, paypalLink, bankAccountHolder, iban, bic, bankName }`).
+  - Session metadata, `status`, `signupCutoffAt`, `isCutoffPassed`, `maxPlayers`, confirmed slot count, calculated `courtCount`, estimated cost per share, `currency`.
+  - Roster lists (`confirmed`, `waitlisted`) containing **only** `{ id, displayName, guestCount, isMe }` (no emails, no payment info, no other players' paid status).
+  - `mySignup`: `{ id, state, guestCount, shares, paid, owedCents } | null` (`owedCents` populated when `status === 'finalized'` and `state === 'confirmed'`).
 - `POST /api/club/sessions/:id/signup` — join or update `guestCount` (validates `status === 'open'`, cutoff not passed, `allow_guests`, `0 <= guestCount <= max_guests_per_member`).
 - `DELETE /api/club/sessions/:id/signup` — leave session (validates `status === 'open'` and cutoff not passed; runs waitlist promotion).
 
 ### Organiser (`requireOrganizer`)
-- `GET /api/club/organizer/bootstrap` — returns `{ settings, members, sessions }` (all statuses including `draft`, full signup & payment ledger).
+- `GET /api/club/organizer/bootstrap` — returns `{ settings, members, sessions }` (non-PII club settings, member allowlist, and all sessions including `draft` with full signup/payment status ledger).
 - `POST /api/club/organizer/sessions` — create new session (or duplicate an existing session for next week).
 - `PATCH /api/club/organizer/sessions/:id` — edit metadata, status (`draft` / `open` / `locked` / `finalized` / `cancelled`), cutoff, `maxPlayers`, costs, rounding, guest rules (triggers waitlist promotion if `maxPlayers` increases).
 - `DELETE /api/club/organizer/sessions/:id` — delete session.
@@ -160,7 +176,7 @@ club_auth_attempts (organiser passphrase brute-force guard)
 - `PATCH /api/club/organizer/sessions/:id/signups/:signupId` — adjust `guestCount`, `sharesOverride`, `state` (`confirmed`/`waitlisted`), or toggle `paid`.
 - `DELETE /api/club/organizer/sessions/:id/signups/:signupId` — remove signup & auto-promote waitlist.
 - `POST /api/club/organizer/members` / `PATCH /api/club/organizer/members/:id` / `DELETE /api/club/organizer/members/:id` — manage participant allowlist.
-- `PATCH /api/club/organizer/settings` — update organizer profile, venue defaults, PayPal/IBAN, and message templates.
+- `PATCH /api/club/organizer/settings` — update non-PII club session defaults only.
 
 ---
 
@@ -171,16 +187,18 @@ club_auth_attempts (organiser passphrase brute-force guard)
 - **Signed in:**
   - Compact header with club title, participant name, theme toggle, sign-out button.
   - **Upcoming / Open Sessions:** Card per session with date/time/venue, cutoff countdown/badge, confirmed slots / capacity, auto-calculated court count, confirmed roster (`Name`, `Name (+1)`), waitlist section if present, 1-tap **Join / Leave** button, and optional **Guests (+0/+1/+2)** selector.
-  - **Finalized Sessions:** Highlights **Your share: €X.XX** + `Paid` / `Unpaid` status pill + one-click PayPal link & copyable IBAN/account block (using `CopyableTextarea`).
+  - **Finalized Sessions:** Highlights **Your share: €X.XX** + `Paid` / `Unpaid` status pill (with a short note that payment instructions are posted by the organiser in group chat — no bank/PayPal info ever leaves the organiser's device).
 
 ### `/club/organizer` — Organiser View (`app/pages/club/organizer.vue`)
 - **Locked:** Clean passphrase unlock form with error/rate-limit feedback.
 - **Unlocked:** Tabbed workspace matching `/badminton`'s Ink & Cobalt aesthetic:
   1. **Sessions & Roster** — session switcher, create/duplicate, status pipeline (`Draft → Open → Locked → Finalized`), cutoff & capacity controls, confirmed & waitlist rosters, manual player add, shares override, paid checkboxes.
   2. **Finances** — integer-cent cost breakdown, rounding selector, collected vs. outstanding ledger.
-  3. **Messages** — court reservation email, group payment notice, and 1-on-1 unpaid reminders (reusing `CopyableTextarea` + bilingual DE/KO templates).
+  3. **Messages (100% local helper)** — combines the active DB session's roster & shares with the organiser's device-local payment/contact details & DE/KO templates to generate copy-pasteable court reservation emails, group payment notices, and 1-on-1 unpaid reminders (via `CopyableTextarea`).
   4. **Members** — add/edit/deactivate/remove allowed Google emails + status badge (`Signed in` vs. `Invited`).
-  5. **Settings** — organizer profile, PayPal/IBAN, default venue/court cost/currency, template preferences.
+  5. **Settings** — explicitly split into two clearly labeled cards:
+     - **Club Session Defaults (Synced to DB — no PII):** default venue name, start/end time, court cost, currency, rounding, guest policy.
+     - **Local Payment & Contact Profile (This device only — never uploaded):** organiser name/email/phone, venue booking email, PayPal handle, IBAN/BIC/bank details, template overrides, plus local JSON export/import & wipe.
 
 ---
 
@@ -211,11 +229,11 @@ Google OAuth Authorized Redirect URIs:
 ### Phase 2 — Domain Logic & Backend APIs
 - Extract pure club helpers (`server/utils/club/waitlist.ts`, `server/utils/club/projection.ts`) covering slot math, FIFO waitlist promotion, cutoff checks, and participant-safe DTO projection.
 - Implement all Organiser APIs (`/api/club/organizer/**`) and Participant APIs (`/api/club/sessions/**`).
-- Add unit tests in `tests/club.test.ts` covering waitlist promotion, guest capacity limits, cutoff enforcement, participant data redaction (no email/IBAN leak before finalized), passphrase verification, and rate limiting.
+- Add unit tests in `tests/club.test.ts` covering waitlist promotion, guest capacity limits, cutoff enforcement, participant data redaction, passphrase verification, rate limiting, and a static assertion that **no payment/contact PII fields** (`iban`, `bic`, `paypal`, `phone`, `bank`) exist in `server/db/schema.ts` or `/api/club/**` API handlers.
 
 ### Phase 3 — Participant & Organiser UI
-- Build `/club` (`app/pages/club/index.vue` + `app/components/club/*`) with Google sign-in, session list, 1-tap Join/Leave, guest stepper, and finalized payment card.
-- Build `/club/organizer` (`app/pages/club/organizer.vue` + organiser panels) with passphrase login and the 5-tab management console.
+- Build `/club` (`app/pages/club/index.vue` + `app/components/club/*`) with Google sign-in, session list, 1-tap Join/Leave, guest stepper, and finalized share/paid status card.
+- Build `/club/organizer` (`app/pages/club/organizer.vue` + organiser panels) with passphrase login, the 5-tab management console, local-only `localStorage` payment/template profile (`app/composables/useClubLocalProfile.ts`), and client-side copy-paste message generators.
 
 ### Phase 4 — Verification & Deployment Readiness
 - Run `node --experimental-strip-types --test tests/badminton.test.ts tests/club.test.ts` (confirming existing 21/21 `/badminton` tests + new `/club` tests pass).
