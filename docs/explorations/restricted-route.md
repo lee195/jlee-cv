@@ -1,6 +1,6 @@
 # Exploration: Adding a Restricted Route to `jlee-cv`
 
-**Status:** Exploration / Pending Decision  
+**Status:** Decided → see [`docs/plans/club-badminton-plan.md`](../plans/club-badminton-plan.md)  
 **Date:** 2027-01-01  
 **Repo:** `lee195/jlee-cv` (Nuxt 4.5 + Vue 3.5 + Nitro on Vercel — **public GitHub repo**)
 
