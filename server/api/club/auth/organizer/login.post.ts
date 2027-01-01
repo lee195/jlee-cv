@@ -8,17 +8,16 @@ import {
 } from 'nuxt/server'
 import { requireClubDb } from '../../../../db'
 import { setOrganizerSession } from '../../../../utils/club/auth'
-import { verifyPassphrase } from '../../../../utils/club/passphrase'
+import {
+  validateLoginPassphraseBody,
+  verifyPassphrase
+} from '../../../../utils/club/passphrase'
 import {
   checkOrganizerRateLimit,
   clearOrganizerLoginFailures,
   recordOrganizerLoginFailure
 } from '../../../../utils/club/rateLimit'
 import { computeIpHash } from '../../../../utils/club/rateLimitLogic'
-
-interface OrganizerLoginBody {
-  passphrase?: unknown
-}
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -34,14 +33,15 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const body = await readBody<OrganizerLoginBody>(event)
-  const passphrase = typeof body?.passphrase === 'string' ? body.passphrase : ''
-  if (!passphrase || passphrase.length > 256) {
+  const body = await readBody(event)
+  const validated = validateLoginPassphraseBody(body)
+  if (!validated.ok) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Passphrase is required'
+      statusMessage: validated.error
     })
   }
+  const passphrase = validated.passphrase
 
   const db = requireClubDb()
   const clientIp = getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
