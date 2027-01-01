@@ -2,6 +2,16 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
+import { renderPaymentMessage, renderReservationEmail } from '../app/utils/badminton/templates.ts'
+import {
+  buildClubTemplateAdapters,
+  CLUB_LOCAL_PROFILE_KEY,
+  createDefaultClubLocalProfile,
+  exportClubLocalProfileJson,
+  loadClubLocalProfile,
+  parseImportedClubLocalProfileJson,
+  saveClubLocalProfile
+} from '../app/utils/club/localProfile.ts'
 import {
   hashPassphrase,
   MAX_PASSPHRASE_LENGTH,
@@ -657,3 +667,77 @@ describe('Club privacy, auth guards, and route isolation static audit', () => {
     assert.match(nuxtConfig, /'X-Robots-Tag':\s*'noindex, nofollow'/)
   })
 })
+
+describe('Organiser local-only payment profile & message adapter', () => {
+  it('round-trips local profile through storage, handles corrupt JSON, and renders guest-accurate DE/KO messages locally', () => {
+    const mem = new Map<string, string>()
+    const fakeStorage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => { mem.set(k, v) },
+      removeItem: (k: string) => { mem.delete(k) },
+      clear: () => { mem.clear() },
+      key: () => null,
+      length: 0
+    } as unknown as Storage
+
+    const profile = createDefaultClubLocalProfile()
+    profile.contact.name = 'Jisu'
+    profile.contact.defaultVenueEmail = 'booking@hall.de'
+    profile.contact.paypalHandle = 'paypal.me/jisuclub'
+    profile.contact.iban = 'DE89370400440532013000'
+
+    assert.equal(saveClubLocalProfile(fakeStorage, profile).ok, true)
+    assert.ok(mem.has(CLUB_LOCAL_PROFILE_KEY))
+
+    const loaded = loadClubLocalProfile(fakeStorage)
+    assert.equal(loaded.contact.iban, 'DE89370400440532013000')
+    assert.equal(loaded.contact.paypalHandle, 'paypal.me/jisuclub')
+
+    const exported = exportClubLocalProfileJson(loaded)
+    const imported = parseImportedClubLocalProfileJson(exported)
+    assert.equal(imported.ok, true)
+    assert.equal(parseImportedClubLocalProfileJson('{broken').ok, false)
+
+    // Corrupt storage falls back safely to defaults
+    mem.set(CLUB_LOCAL_PROFILE_KEY, 'not-json')
+    assert.equal(loadClubLocalProfile(fakeStorage).contact.iban, '')
+
+    // Adapter merges 4 physical confirmed slots (2 signups x 2 slots) into 1 court reservation + payment message
+    const orgSession = projectSessionForOrganizer(
+      makeClubSession({ status: 'finalized', costPerCourtCents: 2400, extraCostCents: 400 }),
+      [
+        makeSignup({ id: 's1', displayName: 'Alex', guestCount: 1, paid: true }),
+        makeSignup({ id: 's2', memberId: 'm2', displayName: 'Mina', guestCount: 1, paid: false })
+      ],
+      'EUR'
+    )
+
+    const adapters = buildClubTemplateAdapters(orgSession, loaded)
+    const email = renderReservationEmail(
+      adapters.reservationSession,
+      adapters.organizerProfile,
+      loaded.templates,
+      'de'
+    )
+    assert.equal(email.to, 'booking@hall.de')
+    assert.ok(email.body.includes('1 Platz'), 'Expected 4 confirmed slots to request 1 court')
+
+    const notice = renderPaymentMessage(
+      adapters.paymentSession,
+      adapters.financesSummary,
+      adapters.organizerProfile,
+      loaded.templates,
+      'ko'
+    )
+    assert.ok(notice.includes('paypal.me/jisuclub'))
+    assert.ok(notice.includes('DE89 3704 0044 0532 0130 00'))
+    assert.ok(notice.includes('Alex (+1)'))
+    assert.ok(notice.includes('Mina (+1)'))
+  })
+
+  it('keeps /club participant page free of organiser route links', () => {
+    const participantPage = readFileSync(join(process.cwd(), 'app/pages/club/index.vue'), 'utf8')
+    assert.ok(!participantPage.includes('/club/organizer'))
+  })
+})
+
